@@ -23,6 +23,7 @@ header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:14px;ali
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#1A1238;border:1px solid var(--line)}
 .seg button{border:0;background:transparent;color:#C9BFEA;padding:8px 14px;border-radius:10px;cursor:pointer;font:500 13px "Plus Jakarta Sans",sans-serif}
 .seg button.on{background:var(--v);color:#fff;font-weight:700}
+.relogio{font:600 13px "JetBrains Mono",monospace;color:#C9BFEA;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#1A1238;white-space:nowrap}
 .perw{position:relative}.per-pop{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#1A1238;border:1px solid var(--line);border-radius:14px;padding:12px;gap:10px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 14px 40px rgba(0,0,0,.55);width:max-content;max-width:calc(100vw - 24px)}.per-pop.on{display:flex}.per-pop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.per-pop input{background:#0D0820;color:#F3EEFF;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:500 13px "Plus Jakarta Sans",sans-serif;color-scheme:dark}.per-pop button{border:0;background:var(--v);color:#fff;border-radius:10px;padding:9px 16px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}.per-pop p{flex-basis:100%;margin:0;color:#FFB3C2;font-size:12px}.per-pop p:empty{display:none}
 @media(max-width:700px){.per-pop{right:auto;left:0}}
 .wtby{font-size:11px;color:var(--muted2)}.wtby b{color:var(--wt)}
@@ -143,7 +144,9 @@ const CORES={novo:'#94a3b8',qualificando:'#3d8bff',valor_apresentado:'#60a5fa',d
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dt=s=>{if(!s)return null;const d=new Date(s);return isNaN(d)?null:d};
-const fmt=s=>{const d=dt(s);return d?d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-'};
+// Todas as datas da Central são mostradas no horário de Brasília, seja qual for o fuso do computador.
+const TZ='America/Sao_Paulo',BR_MS=3*36e5; // Brasília é UTC-3 o ano todo (sem horário de verão desde 2019)
+const fmt=s=>{const d=dt(s);return d?d.toLocaleString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-'};
 const rel=s=>{const d=dt(s);if(!d)return '-';const m=Math.round((Date.now()-d)/6e4);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';return 'há '+Math.round(h/24)+' d'};
 const tempo=m=>m>=1440?Math.round(m/1440)+' d':m>=60?Math.round(m/60)+' h':m+' min';
 {
@@ -151,6 +154,7 @@ $('#app').innerHTML=`
 <header>
   <div class="brand"><div class="orb" aria-hidden="true">a</div><div><h1>Central de vendas Aura</h1><small>UNIFAEL · CEFE Educa · AGTU · Balneário Camboriú</small></div></div>
   <span class="live"><span class="dot"></span>Aurora atendendo 24h</span>
+  <span class="relogio" id="relogio" title="Data e hora de Brasília"></span>
   <div class="seg" id="vis"><button data-v="g" class="on">Painel</button><button data-v="k">Kanban</button></div>
   <div class="perw"><div class="seg" id="per"><button data-d="1">Hoje</button><button data-d="-1">Ontem</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button><button data-d="0">Tudo</button><button data-d="c" id="perC" title="Escolher de tal data até tal data">📅 Datas</button></div><div class="per-pop" id="perPop"><label>De<input type="date" id="perDe"></label><label>Até<input type="date" id="perAte"></label><button type="button" id="perOk">Aplicar</button><p id="perErr"></p></div></div>
   <div class="seg wt"><a href="/inicio">← Início</a><span>${esc(D.usuario)}</span><form method="post" action="/sair"><button>Sair</button></form><span class="wtby">por <b>WT</b> Sistemas</span></div>
@@ -191,7 +195,7 @@ $('#app').innerHTML=`
 <div class="drawer" id="dw"><div class="panel" id="dp"></div></div>`;
 // Período: dias=1 hoje, -1 ontem, 7/30 últimos dias, 0 tudo, -2 datas escolhidas. perDe/perAte limitam início e fim (fim exclusivo).
 let dias=7,perDe=null,perAte=null;
-const zera=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const zera=d=>{const t=new Date(d).getTime();return new Date(Math.floor((t-BR_MS)/864e5)*864e5+BR_MS)}; // meia-noite de Brasília
 const ini=()=>{if(perDe)return perDe;if(!dias)return new Date(0);if(dias===1)return zera(new Date());return new Date(Date.now()-dias*864e5)};
 const noPer=s=>{const d=dt(s);return d&&d>=ini()&&(!perAte||d<perAte)};
 let todos=D.leads.filter(l=>l.numero&&!D.teste.includes(l.numero));
@@ -222,7 +226,7 @@ function meta(){
   $('#meta').innerHTML=lista.map(({inst:i,campanha:M})=>{
     const [nome,cor,sub]=INST[i];
     if(!M)return `<div class="card meta vazia" style="--ic:${cor}"><div class="ih"><div><span>${esc(nome.toUpperCase())}</span><b>Meta a definir</b></div><small>${esc(sub)}</small></div><p>Assim que a meta for cadastrada, este cartão mostra o progresso, o ritmo por semana e a projeção.</p></div>`;
-    const ini=new Date(M.inicio+'T00:00:00'),fim=new Date(M.fim+'T23:59:59'),hoje=new Date();
+    const ini=new Date(M.inicio+'T00:00:00-03:00'),fim=new Date(M.fim+'T23:59:59-03:00'),hoje=new Date();
     const mats=semAlunos.filter(l=>{if(l.etapa!=='matriculado'||instDe(l)!==i)return false;const d=dt(l.resultado_em||l.etapa_em||l.atualizado_em);return d&&d>=ini&&d<=fim});
     const dias=Math.max(0,Math.ceil((fim-hoje)/864e5)),sem=Math.max(1,dias/7);
     const decorrido=Math.max(1,(Math.min(hoje,fim)-ini)/864e5),total=Math.max(1,(fim-ini)/864e5);
@@ -260,21 +264,21 @@ function feed(){
 }
 // Leads novos e matrículas nas últimas 8 semanas (segunda a domingo).
 function semanas(){
-  const seg=new Date();seg.setHours(0,0,0,0);seg.setDate(seg.getDate()-((seg.getDay()+6)%7));
-  const ws=[...Array(8)].map((_,i)=>{const a=new Date(seg);a.setDate(a.getDate()-(7*(7-i)));const b=new Date(a);b.setDate(b.getDate()+7);return[a,b]});
+  const h0=zera(new Date()),dow=new Date(h0.getTime()-BR_MS).getUTCDay(),seg=new Date(h0.getTime()-((dow+6)%7)*864e5);
+  const ws=[...Array(8)].map((_,i)=>{const a=new Date(seg.getTime()-7*(7-i)*864e5);return[a,new Date(a.getTime()+7*864e5)]});
   const em=(s,a,b)=>{const d=dt(s);return d&&d>=a&&d<b};
   const v=ws.map(([a,b])=>[leads.filter(l=>em(l.primeiro_contato_em||l.createdAt,a,b)).length,leads.filter(l=>l.etapa==='matriculado'&&em(l.resultado_em||l.atualizado_em,a,b)).length]);
   const mx=Math.max(1,...v.flat());
-  $('#wk').innerHTML=v.map(([n,m],i)=>`<div title="Semana de ${ws[i][0].toLocaleDateString('pt-BR')}: ${n} leads, ${m} matrículas"><i style="height:${n/mx*100}%;background:#6E4BC9"></i><i style="height:${m/mx*100}%;background:#19E0D0"></i></div>`).join('');
-  $('#wkl').innerHTML=ws.map(([a])=>`<span>${a.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`).join('');
+  $('#wk').innerHTML=v.map(([n,m],i)=>`<div title="Semana de ${ws[i][0].toLocaleDateString('pt-BR',{timeZone:TZ})}: ${n} leads, ${m} matrículas"><i style="height:${n/mx*100}%;background:#6E4BC9"></i><i style="height:${m/mx*100}%;background:#19E0D0"></i></div>`).join('');
+  $('#wkl').innerHTML=ws.map(([a])=>`<span>${a.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}</span>`).join('');
 }
 function spark(){
   if(!$('#spark'))return;
-  const dias14=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
+  const h14=zera(new Date()),dias14=[...Array(14)].map((_,i)=>new Date(h14.getTime()-(13-i)*864e5));
   const vals=dias14.map(d=>leads.filter(l=>{const x=dt(l.primeiro_contato_em||l.createdAt);return x&&x>=d&&x<new Date(d.getTime()+864e5)}).length);
   const mx=Math.max(1,...vals);const pts=vals.map((v,i)=>[i*(300/13),64-v/mx*56]);
   const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  $('#spark').innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient><linearGradient id="sl" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#3d8bff"/></linearGradient></defs><path d="${path} L300 70 L0 70Z" fill="url(#sg)"/><path d="${path}" fill="none" stroke="url(#sl)" stroke-width="2.5"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#3d8bff"><title>${dias14[i].toLocaleDateString('pt-BR')}: ${vals[i]} leads</title></circle>`).join('');
+  $('#spark').innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient><linearGradient id="sl" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#3d8bff"/></linearGradient></defs><path d="${path} L300 70 L0 70Z" fill="url(#sg)"/><path d="${path}" fill="none" stroke="url(#sl)" stroke-width="2.5"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#3d8bff"><title>${dias14[i].toLocaleDateString('pt-BR',{timeZone:TZ})}: ${vals[i]} leads</title></circle>`).join('');
 }
 function render(){
   leads=todos.filter(l=>!ehAluno(l)&&daInst(l));
@@ -390,22 +394,26 @@ $('#dw').onclick=e=>{if(e.target.id==='dw')$('#dw').classList.remove('on')};
 $('#fe').innerHTML+=ETAPAS.map(e=>`<option value="${e}">${NOMES[e]}</option>`).join('');
 const perBtns=[...document.querySelectorAll('#per button')],perPop=$('#perPop');
 const marcaPer=b=>{perBtns.forEach(x=>x.classList.toggle('on',x===b))};
-const ymd=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return x.toISOString().slice(0,10)};
+const ymd=d=>new Date(d.getTime()-BR_MS).toISOString().slice(0,10);
 perBtns.forEach(b=>b.onclick=()=>{
   if(b.dataset.d==='c'){const abrir=!perPop.classList.contains('on');perPop.classList.toggle('on',abrir);if(abrir){const h=new Date();$('#perAte').value=$('#perAte').value||ymd(h);$('#perDe').value=$('#perDe').value||ymd(new Date(h.getTime()-6*864e5));$('#perErr').textContent=''}return}
   perPop.classList.remove('on');marcaPer(b);$('#perC').textContent='📅 Datas';dias=+b.dataset.d;perDe=perAte=null;
-  if(dias===-1){perAte=zera(new Date());perDe=new Date(perAte);perDe.setDate(perDe.getDate()-1)}
+  if(dias===-1){perAte=zera(new Date());perDe=new Date(perAte.getTime()-864e5)}
   render()});
 $('#perOk').onclick=()=>{const de=$('#perDe').value,ate=$('#perAte').value;
   if(!de||!ate){$('#perErr').textContent='Escolha as duas datas.';return}
   if(de>ate){$('#perErr').textContent='A data inicial precisa ser antes da final.';return}
-  perDe=new Date(de+'T00:00:00');perAte=new Date(ate+'T00:00:00');perAte.setDate(perAte.getDate()+1);dias=-2;
+  perDe=new Date(de+'T00:00:00-03:00');perAte=new Date(new Date(ate+'T00:00:00-03:00').getTime()+864e5);dias=-2;
   const br=v=>v.slice(8,10)+'/'+v.slice(5,7);$('#perC').textContent='📅 '+(de===ate?br(de):br(de)+' a '+br(ate));
   marcaPer($('#perC'));perPop.classList.remove('on');render()};
 addEventListener('click',e=>{if(perPop.classList.contains('on')&&!e.target.closest('.perw'))perPop.classList.remove('on')});
 document.querySelectorAll('#vis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vis button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.v==='k';try{localStorage.setItem('aura-vis',b.dataset.v)}catch(e){}$('#kanban').style.display=k?'block':'none';$('#geral').style.display=k?'none':'grid';$('#kpis').style.display=k?'none':'grid'});
 ['#q','#fs','#fe'].forEach(s=>$(s).oninput=tabela);
-const rodape=()=>{$('#ft').textContent=(D.modoTeste?'VERSÃO DE TESTE · movimentos não são gravados · ':'')+'Dados de '+new Date(D.gerado).toLocaleString('pt-BR')+' · atualiza sozinho a cada 60 s, sem sair do lugar'};rodape();
+// Relógio do topo, sempre na hora de Brasília. Ex.: "dom, 29/11 14:32 (Brasília)".
+const relFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const relogio=()=>{const p=Object.fromEntries(relFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));$('#relogio').textContent=`${p.weekday.replace('.','')}, ${p.day}/${p.month} ${p.hour}:${p.minute} (Brasília)`};
+relogio();setInterval(relogio,1000);
+const rodape=()=>{$('#ft').textContent=(D.modoTeste?'VERSÃO DE TESTE · movimentos não são gravados · ':'')+'Dados de '+new Date(D.gerado).toLocaleString('pt-BR',{timeZone:TZ})+' (Brasília)'+' · atualiza sozinho a cada 60 s, sem sair do lugar'};rodape();
 render();
 {const kb=$('#kb'),kt=$('#kbt');
   let fonte='',t0=0;// quem está rolando agora manda; o outro só acompanha

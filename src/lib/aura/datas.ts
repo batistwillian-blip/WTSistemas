@@ -1,8 +1,8 @@
-// A coluna "etapa_em" da tabela de leads no n8n grava a hora 3 horas adiantada (defeito do n8n
-// nessa coluna) e, enquanto o lead conversa na mesma etapa, a Aurora regrava o valor lido, então
-// a data anda mais 3 horas a cada mensagem. Os fluxos do n8n (Pix pendente e eventos da Meta)
-// usam a mesma regra daqui: a data da etapa é o menor valor entre (etapa_em - 3h) e a última
-// gravação do registro (updatedAt), que o próprio n8n guarda certo.
+// Defeito do n8n: as colunas "etapa_em" e "nota_equipe_em" da tabela de leads gravam a hora
+// 3 horas adiantada (as outras datas chegam certas). Além disso, enquanto o lead conversa na
+// mesma etapa, a Aurora regrava o valor lido, então etapa_em anda mais 3 horas a cada mensagem.
+// A correção fica TODA aqui, no servidor, antes de os dados chegarem à tela: a Central não
+// desconta nada de novo. Os fluxos do n8n (Pix pendente e eventos da Meta) usam a mesma regra.
 const ADIANTO_MS = 3 * 60 * 60 * 1000;
 
 function ms(v: unknown): number | null {
@@ -11,16 +11,38 @@ function ms(v: unknown): number | null {
   return Number.isFinite(t) && t > 0 ? t : null;
 }
 
-/** Devolve a data real em que o lead entrou na etapa atual (ISO), ou o valor original se não der para corrigir. */
-export function etapaEmReal(lead: { etapa_em?: unknown; updatedAt?: unknown }): unknown {
-  const e = ms(lead.etapa_em);
-  const u = ms(lead.updatedAt);
-  if (e === null) return lead.etapa_em;
-  const corrigida = e - ADIANTO_MS;
-  return new Date(u === null ? corrigida : Math.min(corrigida, u)).toISOString();
+type LeadDatas = { primeiro_contato_em?: unknown; updatedAt?: unknown };
+
+/**
+ * Corrige uma data das colunas com defeito (etapa_em, nota_equipe_em) e devolve em ISO.
+ * - vazio ou inválido: devolve o valor como veio;
+ * - desconta 3 horas, mas só se o resultado não ficar antes do 1º contato do lead;
+ * - nunca passa da última gravação do registro (updatedAt), que o n8n guarda certo.
+ */
+export function corrigeHoraN8n(valor: unknown, lead: LeadDatas = {}): unknown {
+  const v = ms(valor);
+  if (v === null) return valor;
+  const primeiro = ms(lead.primeiro_contato_em);
+  const ultima = ms(lead.updatedAt);
+  let t = v - ADIANTO_MS;
+  if (primeiro !== null && t < primeiro) t = v;
+  if (ultima !== null) t = Math.min(t, ultima);
+  return new Date(t).toISOString();
 }
 
-/** Aplica a correção em cada lead da lista, sem mexer nos outros campos. */
+/** Data real em que o lead entrou na etapa atual. */
+export function etapaEmReal(lead: LeadDatas & { etapa_em?: unknown }): unknown {
+  return corrigeHoraN8n(lead.etapa_em, lead);
+}
+
+/** Aplica a correção em cada lead da lista (etapa_em e nota_equipe_em), sem mexer nos outros campos. */
 export function corrigeDatasDosLeads(leads: unknown[]): unknown[] {
-  return leads.map((l) => (l && typeof l === "object" ? { ...(l as Record<string, unknown>), etapa_em: etapaEmReal(l as Record<string, unknown>) } : l));
+  return leads.map((l) => {
+    if (!l || typeof l !== "object") return l;
+    const lead = l as Record<string, unknown>;
+    const out: Record<string, unknown> = { ...lead };
+    if ("etapa_em" in lead) out.etapa_em = corrigeHoraN8n(lead.etapa_em, lead);
+    if ("nota_equipe_em" in lead) out.nota_equipe_em = corrigeHoraN8n(lead.nota_equipe_em, lead);
+    return out;
+  });
 }

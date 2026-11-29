@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { corrigeDatasDosLeads, etapaEmReal } from "@/lib/aura/datas";
+import { corrigeDatasDosLeads, corrigeHoraN8n, etapaEmReal } from "@/lib/aura/datas";
 
 describe("etapaEmReal", () => {
   it("tira as 3 horas que o n8n adianta numa gravação nova", () => {
@@ -19,7 +19,26 @@ describe("etapaEmReal", () => {
   });
 });
 
+describe("corrigeHoraN8n", () => {
+  it("não desconta se a data ficaria antes do 1º contato", () => {
+    // 1º contato às 21:00Z; nota às 22:00Z; descontar daria 19:00Z, antes do contato: fica como veio.
+    expect(corrigeHoraN8n("2026-11-27T22:00:00.000Z", { primeiro_contato_em: "2026-11-27T21:00:00.000Z" })).toBe("2026-11-27T22:00:00.000Z");
+  });
+  it("desconta quando o resultado fica depois do 1º contato", () => {
+    expect(corrigeHoraN8n("2026-11-27T23:00:00.000Z", { primeiro_contato_em: "2026-11-27T10:00:00.000Z" })).toBe("2026-11-27T20:00:00.000Z");
+  });
+  it("ignora vazio e inválido", () => {
+    expect(corrigeHoraN8n("")).toBe("");
+    expect(corrigeHoraN8n("abc")).toBe("abc");
+    expect(corrigeHoraN8n(null)).toBeNull();
+  });
+});
+
 describe("corrigeDatasDosLeads", () => {
+  it("corrige também nota_equipe_em", () => {
+    const [l] = corrigeDatasDosLeads([{ nota_equipe_em: "2026-11-27T23:00:00.000Z", updatedAt: "2026-11-27T22:00:00.000Z" }]) as Record<string, unknown>[];
+    expect(l.nota_equipe_em).toBe("2026-11-27T20:00:00.000Z");
+  });
   it("só muda etapa_em e preserva os outros campos", () => {
     const [l] = corrigeDatasDosLeads([{ numero: "1", nome: "A", etapa_em: "2026-11-27T23:00:00.000Z", updatedAt: "2026-11-27T22:00:00.000Z" }]);
     expect(l).toEqual({ numero: "1", nome: "A", etapa_em: "2026-11-27T20:00:00.000Z", updatedAt: "2026-11-27T22:00:00.000Z" });
