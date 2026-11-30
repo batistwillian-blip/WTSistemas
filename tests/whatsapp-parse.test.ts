@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chaveTelefone, envioLiberado, numeroDoJid, parseConversas, parseEnvio, parseMensagens, textoDaMensagem } from "@/lib/whatsapp/parse";
+import { assinar, chaveTelefone, envioLiberado, tiraAssinatura, numeroDoJid, parseConversas, parseEnvio, parseMensagens, textoDaMensagem } from "@/lib/whatsapp/parse";
 
 describe("números", () => {
   it("tira o número do jid e ignora grupos e @lid", () => {
@@ -55,5 +55,14 @@ describe("envio", () => {
     expect(envioLiberado("554711112222", false, "")).toBe(true);
     expect(envioLiberado("554711112222", false, "5547999998888")).toBe(false);
     expect(envioLiberado("5547999998888", false, "5547999998888")).toBe(true);
+  });
+});
+
+describe("assinatura do atendente", () => {
+  it("assina com o primeiro nome e separa de volta", () => {
+    const t = assinar("Thalia Souza", "Oi, tudo bem?");
+    expect(t).toBe("*Thalia:*\nOi, tudo bem?");
+    expect(tiraAssinatura(t)).toEqual({ autor: "Thalia", texto: "Oi, tudo bem?" });
+    expect(tiraAssinatura("sem assinatura")).toEqual({ autor: "", texto: "sem assinatura" });
   });
 });

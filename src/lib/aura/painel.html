@@ -122,6 +122,9 @@ td .nv{margin-bottom:6px}
 .msg{max-width:86%;padding:9px 13px;border-radius:14px;margin:7px 0;white-space:pre-wrap;font-size:13px}
 .msg.l{background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
+.msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
+.cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
+.cv-sel{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}.cv-who{font-size:10.5px;font-weight:700;color:var(--w);border:1px solid color-mix(in srgb,var(--w) 55%,transparent);background:color-mix(in srgb,var(--w) 12%,transparent);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .msg small{display:block;opacity:.7;font-size:10.5px;margin-top:3px}
 .btn{border:0;border-radius:11px;padding:9px 14px;cursor:pointer;font:700 13px "Plus Jakarta Sans",sans-serif;color:#fff;background:var(--v)}
 .btn:hover{background:#7426F0}
@@ -186,7 +189,7 @@ $('#app').innerHTML=`
     <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
     <div id="cvCon"></div>
     <div class="cv-w" id="cvW" hidden>
-      <aside class="cv-lista"><input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
+      <aside class="cv-lista"><input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
       <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
         <form class="cv-form" id="cvF" hidden><textarea id="cvTx" rows="2"></textarea><button class="btn" id="cvE" type="submit">Enviar</button><p class="cv-err" id="cvErr"></p></form></div>
       <aside class="cv-lado" id="cvP"></aside>
@@ -596,13 +599,42 @@ async function cvQr(){
   if(!j.qr){cvEstado();return}
   box.innerHTML=`<img src="${esc(j.qr)}" alt="QR Code para conectar o WhatsApp comercial"><p class="muted" style="font-size:12.5px">O código vale por uns 40 segundos. Se expirar, gere outro. Assim que o celular ler, esta tela muda sozinha.</p><button class="btn ghost" id="cvQrB" type="button">Gerar outro</button>`;$('#cvQrB').onclick=cvQr;
 }
-async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=j.conversas||[];idxTel();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
+// Quem escreveu: mensagens do número comercial podem ser da Aurora (achadas no histórico dela),
+// de quem respondeu pela Central (assinatura "*Nome:*" na 1ª linha) ou da equipe pelo celular/Netsapp.
+const ASS=/^\*([^*\n]{1,40}):\*\n([\s\S]*)$/;
+const normT=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
+let auroraTx={};const idxAurora=()=>{auroraTx={};(D.conversas||[]).forEach(c=>{if(c.autor==='aurora'&&c.numero){const k=chaveTel(c.numero);(auroraTx[k]=auroraTx[k]||[]).push(normT(c.texto))}})};
+function autorDe(numero,m){
+  if(!m.deMim)return {tipo:'lead',nome:m.nome||'Lead',texto:m.texto};
+  const a=String(m.texto||'').match(ASS);if(a)return {tipo:'equipe',nome:a[1],texto:a[2]};
+  const t=normT(m.texto),lst=auroraTx[chaveTel(numero)]||[];
+  if(t&&lst.some(x=>x===t||(t.length>=12&&x.includes(t))))return {tipo:'aurora',nome:'Aurora',texto:m.texto};
+  return {tipo:'equipe',nome:'Equipe (celular)',texto:m.texto};
+}
+// Com quem o lead está agora, pelo funil: Aurora, Thalia ou encerrado.
+function comQuem(l){
+  if(!l)return {k:'sem',t:'Sem lead',c:'#8C82B3'};const e=etapaDe(l);
+  if(e==='matriculado')return {k:'fim',t:'🎓 Matriculado',c:'#19E0D0'};
+  if(e==='ja_aluno')return {k:'fim',t:'Já é aluno',c:'#8C82B3'};
+  if(e==='perdido'||l.status==='encerrado')return {k:'fim',t:'Encerrado',c:'#8C82B3'};
+  if(l.status==='thalia'||e==='aguardando_thalia')return {k:'thalia',t:'👩 Thalia',c:'#FFB547'};
+  return {k:'aurora',t:l.status==='pix'?'🤖 Aurora · Pix':'🤖 Aurora',c:'#A37BFF'};
+}
+// Minutos desde a última mensagem do lead, quando ninguém respondeu ainda.
+const espera=c=>!c.deMim&&c.em?Math.max(0,Math.round((Date.now()-new Date(c.em).getTime())/6e4)):null;
+const selo=(t,c)=>`<span class="cv-who" style="--w:${c}">${esc(t)}</span>`;
+const seloEspera=m=>m===null||m<2?'':`<span class="cv-who" style="--w:${m>=30?'#FF7A96':'#FFB547'}">⏳ ${tempo(m)}</span>`;
+async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=j.conversas||[];idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
 function cvDesenhaLista(){
-  const q=($('#cvQ').value||'').toLowerCase().trim();
-  const it=CV.lista.map(c=>({c,l:leadDe(c)})).filter(({c,l})=>(inst==='todas'||(l&&daInst(l)))&&(!q||[c.nome,c.numero,l&&l.nome,l&&l.curso_interesse].join(' ').toLowerCase().includes(q)));
+  const q=($('#cvQ').value||'').toLowerCase().trim(),f=CV.f||'';
+  const base=CV.lista.map(c=>({c,l:leadDe(c)})).filter(({c,l})=>(inst==='todas'||(l&&daInst(l)))&&(!q||[c.nome,c.numero,l&&l.nome,l&&l.curso_interesse].join(' ').toLowerCase().includes(q)));
+  const passa={'':()=>true,aurora:x=>comQuem(x.l).k==='aurora',thalia:x=>comQuem(x.l).k==='thalia',espera:x=>(espera(x.c)??-1)>=2,nl:x=>x.c.naoLidas>0};
+  document.querySelectorAll('#cvFil button').forEach(b=>{const n=base.filter(passa[b.dataset.f]).length;b.classList.toggle('on',b.dataset.f===f);b.querySelector('b').textContent=n});
+  const it=base.filter(passa[f]||passa['']);
   $('#cvL').innerHTML=it.length?it.map(({c,l})=>{const cor=l?INST[instDe(l)][1]:'#8C82B3';const nome=(l&&l.nome)||c.nome||c.numero||'Contato';
-    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b><small>${c.deMim?'Comercial: ':''}${esc(c.ultima)}</small>${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:'<i>Não está no funil</i>'}</span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
-    :`<div class="empty">${q?'Nenhuma conversa com essa busca.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
+    const au=autorDe(c.numero,{deMim:c.deMim,texto:c.ultima,nome:''}),w=comQuem(l);
+    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b><small>${c.deMim?esc(au.nome)+': ':''}${esc(au.texto)}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
+    :`<div class="empty">${q?'Nenhuma conversa com essa busca.':f?'Nenhuma conversa neste filtro.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
   $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
 }
 async function cvAbre(jid){CV.jid=jid;CV.msgs=[];$('#cvW').classList.add('aberta');cvDesenhaLista();$('#cvM').innerHTML='<div class="empty">Carregando…</div>';cvLado();await cvMsgs(true)}
@@ -611,7 +643,8 @@ function cvDesenhaMsgs(rolar){
   const box=$('#cvM'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<80;let dia='';
   box.innerHTML=CV.msgs.length?CV.msgs.map(m=>{const d=m.em?new Date(m.em):null;const ds=d?d.toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'';
     const sep=ds&&ds!==dia?(dia=ds,`<div class="cv-dia">${esc(ds)}</div>`):'';
-    return sep+`<div class="msg ${m.deMim?'a':'l'}">${esc(m.texto)}<small style="display:block;opacity:.75;font-size:10.5px;margin-top:3px">${m.deMim?'Comercial':esc(m.nome||'Lead')}${d?' · '+hhmm(d):''}</small></div>`}).join('')
+    const c=CV.lista.find(x=>x.jid===CV.jid)||{},au=autorDe(c.numero,m);
+    return sep+`<div class="msg ${au.tipo==='lead'?'l':au.tipo==='aurora'?'a':'a e'}">${esc(au.texto)}<small style="display:block;opacity:.8;font-size:10.5px;margin-top:3px">${au.tipo==='aurora'?'🤖 ':au.tipo==='equipe'?'👤 ':''}${esc(au.nome)}${d?' · '+hhmm(d):''}</small></div>`}).join('')
     :'<div class="empty">Nenhuma mensagem guardada desta conversa ainda. As novas aparecem aqui.</div>';
   if(rolar||noFim)box.scrollTop=box.scrollHeight;
 }
@@ -620,7 +653,8 @@ async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid;
     const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(j.mensagens)===ids(CV.msgs))return;CV.msgs=j.mensagens;cvDesenhaMsgs(rolar)}catch(e){}}
 function cvLado(){
   const c=CV.lista.find(x=>x.jid===CV.jid)||{};const l=leadDe(c);
-  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()">◀</button><div><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div>`;
+  const w=comQuem(l);
+  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()">◀</button><div><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>`;
   if(l){const ic=INST[instDe(l)];
     $('#cvP').innerHTML=`<div class="card cv-lead" style="--ic:${ic[1]}"><div>${tag(l)} <span class="pill" style="color:${ic[1]}">${esc(ic[0])}</span></div><h3>${esc(l.nome||l.numero)}</h3>
       <p><span class="pill" style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||etapaDe(l))}</span> <span class="muted" style="font-size:12px">há ${tempo(minDesde(l))} nesta etapa</span></p>
@@ -638,11 +672,12 @@ async function cvEnvia(ev){ev.preventDefault();const c=CV.lista.find(x=>x.jid===
   $('#cvE').disabled=true;$('#cvErr').textContent='';
   const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
   $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar.';return}
-  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
+  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+(String(D.usuario||'').trim().split(/\s+/)[0]||'Equipe')+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
 }
 $('#cvF').onsubmit=cvEnvia;
 $('#cvTx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cvF').requestSubmit()}};
 $('#cvQ').oninput=cvDesenhaLista;
+document.querySelectorAll('#cvFil button').forEach(b=>b.onclick=()=>{CV.f=b.dataset.f;cvDesenhaLista()});
 if($('#cvDesl'))$('#cvDesl').onclick=async()=>{const b=$('#cvDesl');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Clique de novo para desconectar';setTimeout(()=>{b.dataset.ok='';b.textContent='Desconectar o número'},5000);return}
   b.disabled=true;const j=await cvPost('/aura/whatsapp/desconectar');b.disabled=false;b.dataset.ok='';b.textContent='Desconectar o número';if(!j.ok)$('#cvSt').textContent=j.erro||'Não consegui desconectar.';cvEstado()};
 // Enquanto a aba Conversas está aberta: conversas e mensagens a cada 5 s, estado da conexão a cada 30 s.

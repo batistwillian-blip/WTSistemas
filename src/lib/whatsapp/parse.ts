@@ -124,3 +124,15 @@ export function envioLiberado(numero: string, modoTeste: boolean, liberados: str
   if (ok.size) return ok.has(chaveTelefone(numero));
   return !modoTeste;
 }
+
+/** "*Thalia:*\n" + texto. Usa o primeiro nome de quem respondeu pela Central. */
+export function assinar(nome: string, texto: string): string {
+  const primeiro = String(nome || "").trim().split(/\s+/)[0]?.replace(/[*\n]/g, "") || "Equipe";
+  return `*${primeiro}:*\n${texto}`;
+}
+
+/** Separa a assinatura do atendente ("*Nome:*" na 1ª linha) do texto. */
+export function tiraAssinatura(texto: string): { autor: string; texto: string } {
+  const m = String(texto || "").match(/^\*([^*\n]{1,40}):\*\n([\s\S]*)$/);
+  return m ? { autor: m[1], texto: m[2] } : { autor: "", texto: String(texto || "") };
+}

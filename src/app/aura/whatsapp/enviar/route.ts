@@ -2,7 +2,7 @@ import { logChange } from "@/lib/audit";
 import { AURA_MODO_TESTE } from "@/lib/aura";
 import { sameOrigin } from "@/lib/same-origin";
 import { enviarWhats, WHATS_LIBERADOS } from "@/lib/whatsapp";
-import { envioLiberado, parseEnvio } from "@/lib/whatsapp/parse";
+import { assinar, envioLiberado, parseEnvio } from "@/lib/whatsapp/parse";
 import { falha, guarda, json } from "../guarda";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,8 @@ export async function POST(req: Request) {
   if (!envioLiberado(m.numero, AURA_MODO_TESTE, WHATS_LIBERADOS))
     return json({ ok: false, erro: "Por enquanto a Central só responde aos números liberados para teste (WHATSAPP_LIBERADOS)." }, 403);
   try {
-    await enviarWhats(m.numero, m.texto);
+    // Assinatura do atendente, como na Netsapp: o lead vê quem respondeu e a Central identifica o autor.
+    await enviarWhats(m.numero, assinar(g.user.name, m.texto));
   } catch (e) {
     return falha("enviar", e);
   }
