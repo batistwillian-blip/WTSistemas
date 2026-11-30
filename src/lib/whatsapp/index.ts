@@ -84,3 +84,26 @@ export async function mensagensWhats(jid: string): Promise<Mensagem[]> {
 export async function enviarWhats(numero: string, texto: string) {
   await evo(`/message/sendText/${inst}`, { method: "POST", body: { number: numero, text: texto } });
 }
+
+/** Arquivo de uma mensagem (foto, áudio, vídeo, documento), pelo id da mensagem. */
+export async function midiaWhats(id: string, mp4 = false): Promise<{ dados: Buffer; mime: string; nome: string }> {
+  // mp4: converte o áudio do WhatsApp (ogg) para um formato que o iPhone também toca.
+  const r = await evo<Record<string, unknown>>(`/chat/getBase64FromMediaMessage/${inst}`, {
+    method: "POST",
+    body: { message: { key: { id } }, convertToMp4: mp4 },
+  });
+  return { dados: Buffer.from(String(r?.base64 || ""), "base64"), mime: String(r?.mimetype || ""), nome: String(r?.fileName || "") };
+}
+
+/** Envia foto, vídeo ou documento (com legenda). */
+export async function enviarArquivoWhats(numero: string, a: { tipo: "image" | "video" | "document"; mime: string; base64: string; nome: string; legenda: string }) {
+  await evo(`/message/sendMedia/${inst}`, {
+    method: "POST",
+    body: { number: numero, mediatype: a.tipo, mimetype: a.mime, caption: a.legenda, media: a.base64, fileName: a.nome },
+  });
+}
+
+/** Envia áudio como mensagem de voz (a Evolution converte para o formato do WhatsApp). */
+export async function enviarAudioWhats(numero: string, base64: string) {
+  await evo(`/message/sendWhatsAppAudio/${inst}`, { method: "POST", body: { number: numero, audio: base64 } });
+}

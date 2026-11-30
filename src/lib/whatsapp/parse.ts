@@ -42,7 +42,27 @@ export function textoDaMensagem(message: unknown, tipo?: unknown): string {
   return tipo ? `(${String(tipo)})` : "(mensagem)";
 }
 
-export type Mensagem = { id: string; deMim: boolean; texto: string; em: string | null; nome: string };
+export type Midia = { tipo: "imagem" | "audio" | "video" | "documento" | "figurinha"; mime: string; nome: string; segundos: number; legenda: string };
+export type Mensagem = { id: string; deMim: boolean; texto: string; em: string | null; nome: string; midia?: Midia };
+
+/** Foto, áudio, vídeo, documento ou figurinha da mensagem (o arquivo em si é buscado à parte). */
+export function midiaDaMensagem(message: unknown): Midia | null {
+  const m = obj(message);
+  const doc = obj(m.documentMessage).mimetype ? obj(m.documentMessage) : obj(obj(obj(m.documentWithCaptionMessage).message).documentMessage);
+  const pares: [Midia["tipo"], Obj][] = [
+    ["imagem", obj(m.imageMessage)],
+    ["audio", obj(m.audioMessage)],
+    ["video", obj(m.videoMessage)],
+    ["documento", doc],
+    ["figurinha", obj(m.stickerMessage)],
+  ];
+  for (const [tipo, x] of pares) {
+    if (!Object.keys(x).length) continue;
+    const s = Number(x.seconds);
+    return { tipo, mime: str(x.mimetype), nome: str(x.fileName) || str(x.title), segundos: Number.isFinite(s) ? s : 0, legenda: str(x.caption) };
+  }
+  return null;
+}
 export type Conversa = { jid: string; numero: string; nome: string; foto: string; ultima: string; deMim: boolean; em: string | null; naoLidas: number };
 
 /** Horário da mensagem: o WhatsApp manda segundos desde 1970 (número ou texto). */
@@ -58,7 +78,9 @@ export function parseMensagem(raw: unknown): Mensagem | null {
   const key = obj(r.key);
   const id = str(key.id) || str(r.id);
   if (!id) return null;
-  return { id, deMim: key.fromMe === true, texto: textoDaMensagem(r.message, r.messageType), em: quando(r.messageTimestamp), nome: str(r.pushName) };
+  const midia = midiaDaMensagem(r.message);
+  const base = { id, deMim: key.fromMe === true, texto: textoDaMensagem(r.message, r.messageType), em: quando(r.messageTimestamp), nome: str(r.pushName) };
+  return midia ? { ...base, midia } : base;
 }
 
 /** Número de uma conversa: o próprio jid ou, quando o WhatsApp esconde o número (@lid), o alternativo. */
@@ -128,11 +150,40 @@ export function envioLiberado(numero: string, modoTeste: boolean, liberados: str
 /** "*Thalia:*\n" + texto. Usa o primeiro nome de quem respondeu pela Central. */
 export function assinar(nome: string, texto: string): string {
   const primeiro = String(nome || "").trim().split(/\s+/)[0]?.replace(/[*\n]/g, "") || "Equipe";
-  return `*${primeiro}:*\n${texto}`;
+  return texto ? `*${primeiro}:*\n${texto}` : `*${primeiro}:*`;
 }
 
 /** Separa a assinatura do atendente ("*Nome:*" na 1ª linha) do texto. */
 export function tiraAssinatura(texto: string): { autor: string; texto: string } {
-  const m = String(texto || "").match(/^\*([^*\n]{1,40}):\*\n([\s\S]*)$/);
-  return m ? { autor: m[1], texto: m[2] } : { autor: "", texto: String(texto || "") };
+  const m = String(texto || "").match(/^\*([^*\n]{1,40}):\*(?:\n([\s\S]*))?$/);
+  return m ? { autor: m[1], texto: m[2] ?? "" } : { autor: "", texto: String(texto || "") };
+}
+
+/** Como mandar um arquivo pelo WhatsApp, pelo tipo dele. Áudio vai como mensagem de voz. */
+export function tipoDeEnvio(mime: string): "image" | "video" | "audio" | "document" {
+  const m = String(mime || "").toLowerCase().split(";")[0].trim();
+  if (/^image\/(jpeg|png|webp)$/.test(m)) return "image";
+  if (m === "video/mp4") return "video";
+  if (m.startsWith("audio/")) return "audio";
+  return "document";
+}
+
+/** Tipo de arquivo seguro para mostrar dentro do portal (nunca HTML, SVG ou script). */
+export function mimeSeguro(mime: string): string {
+  const m = String(mime || "").toLowerCase().split(";")[0].trim();
+  return /^(image\/(jpeg|png|webp|gif)|audio\/[\w.+-]+|video\/(mp4|3gpp|webm)|application\/pdf)$/.test(m) ? m : "application/octet-stream";
+}
+
+export type Transferencia = { numero: string; para: "thalia" | "aurora"; orientacao: string; etapa: string };
+
+/** Valida o pedido de transferência vindo da tela. Para a Aurora, precisa de orientação ou etapa. */
+export function parseTransferencia(body: unknown, etapas: readonly string[]): Transferencia | null {
+  const b = obj(body);
+  const numero = String(b.numero ?? "").replace(/\D/g, "").slice(0, 20);
+  const para = b.para === "thalia" || b.para === "aurora" ? b.para : null;
+  const orientacao = str(b.orientacao).trim().slice(0, 1000);
+  const etapa = etapas.includes(str(b.etapa)) ? str(b.etapa) : "";
+  if (numero.length < 10 || !para) return null;
+  if (para === "aurora" && !orientacao && !etapa) return null;
+  return { numero, para, orientacao, etapa };
 }

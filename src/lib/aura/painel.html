@@ -141,11 +141,29 @@ td .nv{margin-bottom:6px}
 .cv-h{font-size:11px;color:var(--muted2);display:flex;flex-direction:column;align-items:flex-end;gap:4px}.cv-h em{font-style:normal;background:var(--p);color:#07131a;font-weight:800;border-radius:999px;padding:1px 7px}
 .cv-chat{display:flex;flex-direction:column;min-width:0;min-height:0}.cv-topo{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:58px}.cv-topo div{display:flex;flex-direction:column}.cv-topo small{color:var(--muted);font-size:12px}
 .cv-volta{display:none}.cv-msgs{flex:1;overflow-y:auto;padding:12px 18px}.cv-dia{text-align:center;font-size:11px;color:var(--muted2);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em}
-.cv-form{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.cv-form[hidden]{display:none}.cv-form textarea{resize:none;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:13.5px}
+.cv-form{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:end;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}.cv-form[hidden]{display:none}.cv-form textarea{resize:none;max-height:140px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:13.5px}
+.cv-ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}.cv-ic:disabled{opacity:.4;cursor:default}.cv-ic:focus-visible,.cv-it:focus-visible{outline:2px solid var(--v2);outline-offset:2px}
+.cv-arq{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12.5px;background:var(--glass2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}.cv-arq[hidden]{display:none}.cv-arq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-arq button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.cv-rec{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cv-rec[hidden]{display:none}.cv-recdot{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:ping 1.2s infinite}.cv-form.gravando>*:not(.cv-rec):not(.cv-err){display:none}
 .cv-err{grid-column:1/-1;margin:0;color:var(--bad);font-size:12px}.cv-err:empty{display:none}
+.msg img{display:block;max-width:min(260px,100%);border-radius:10px;margin-bottom:4px;cursor:zoom-in}.msg audio{display:block;width:240px;max-width:100%;height:40px;margin-bottom:4px}.msg video{display:block;max-width:min(280px,100%);border-radius:10px;margin-bottom:4px}
+.cv-doc{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);color:inherit;text-decoration:none;margin-bottom:4px;word-break:break-all}
+.cv-nota{max-width:88%;margin:10px auto;padding:9px 12px;border-radius:12px;border:1px dashed rgba(255,181,71,.5);background:rgba(255,181,71,.08);font-size:12.5px;white-space:pre-wrap}.cv-nota b{color:var(--warn)}.cv-nota small{display:block;color:var(--muted2);font-size:10.5px;margin-top:3px}
+.cv-acoes{display:flex;gap:6px;margin-left:8px}.cv-acoes .btn{padding:7px 11px;font-size:12px}.cv-info{display:none}
 .cv-lado{border-left:1px solid var(--line);overflow-y:auto;padding:14px}.cv-lead{display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--ic,var(--line))}.cv-lead h3{margin:4px 0 0;font-size:16px}.cv-lead p{margin:0}
-@media(max-width:1100px){.cv-w{grid-template-columns:300px minmax(0,1fr)}.cv-lado{display:none}}
-@media(max-width:700px){.cv-w{grid-template-columns:1fr;height:calc(100vh - 160px)}.cv-chat{display:none}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}.cv-volta{display:inline-block}}
+.cv-lado-x{display:none}
+.cv-modal{position:fixed;inset:0;z-index:80;background:rgba(5,3,15,.72);display:none;align-items:center;justify-content:center;padding:16px}.cv-modal.on{display:flex}
+.cv-modal .box{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}.cv-modal h3{margin:0;font-size:17px}
+.cv-esc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cv-esc button{padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:700 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-esc button.on{border-color:var(--v2);background:color-mix(in srgb,var(--v) 35%,transparent)}
+.cv-modal label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}.cv-modal textarea,.cv-modal select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:14px}.cv-modal textarea{min-height:96px;resize:vertical}
+.cv-modal .pe{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.cv-zoom{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}.cv-zoom.on{display:flex}.cv-zoom img{max-width:100%;max-height:100%;border-radius:8px}
+@media(max-width:1100px){.cv-w{grid-template-columns:300px minmax(0,1fr);position:relative}.cv-lado{display:none}.cv-info{display:inline-flex}
+  .cv-w.lado .cv-lado{display:block;position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);z-index:6;background:var(--bg2);box-shadow:-12px 0 30px rgba(0,0,0,.45)}.cv-w.lado .cv-lado-x{display:inline-block;margin-bottom:10px}}
+@media(max-width:700px){.cv-w{grid-template-columns:1fr;height:72dvh;min-height:420px}.cv-chat{display:none}.cv-volta{display:inline-block}
+  .cv-w.aberta{position:fixed;inset:0;z-index:60;height:100dvh;min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
+  .cv-topo{padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;gap:6px}.cv-topo .cv-sel{order:5;width:100%;margin-left:0!important}.cv-acoes{margin-left:auto}.cv-msgs{padding:10px}.msg{max-width:92%}
+  .cv-form textarea{font-size:16px}body.cv-aberta .cx-fab{display:none}}
 .btn.ghost{background:var(--glass2);border:1px solid var(--line);font-weight:600}
 .mv{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 #geral{display:grid;gap:18px}
@@ -191,9 +209,16 @@ $('#app').innerHTML=`
     <div class="cv-w" id="cvW" hidden>
       <aside class="cv-lista"><input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
       <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
-        <form class="cv-form" id="cvF" hidden><textarea id="cvTx" rows="2"></textarea><button class="btn" id="cvE" type="submit">Enviar</button><p class="cv-err" id="cvErr"></p></form></div>
+        <form class="cv-form" id="cvF" hidden><div class="cv-arq" id="cvArq" hidden></div><button type="button" class="cv-ic" id="cvClip" title="Enviar foto, vídeo ou documento" aria-label="Anexar arquivo">📎</button><input type="file" id="cvFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,audio/*"><textarea id="cvTx" rows="1"></textarea><button type="button" class="cv-ic" id="cvMic" title="Gravar áudio" aria-label="Gravar áudio">🎤</button><button class="btn" id="cvE" type="submit">Enviar</button>
+          <div class="cv-rec" id="cvRec" hidden><span class="cv-recdot"></span><b id="cvRecT" class="mono">0:00</b><span class="muted">Gravando áudio…</span><span style="flex:1"></span><button type="button" class="btn ghost" id="cvRecX">Cancelar</button><button type="button" class="btn" id="cvRecOk">Enviar áudio</button></div><p class="cv-err" id="cvErr"></p></form></div>
       <aside class="cv-lado" id="cvP"></aside>
     </div>
+    <div class="cv-modal" id="cvTr" role="dialog" aria-modal="true" aria-labelledby="cvTrT"><div class="box"><h3 id="cvTrT">Transferir conversa</h3><p class="muted" id="cvTrSub" style="margin:0;font-size:12.5px"></p>
+      <div class="cv-esc"><button type="button" data-p="thalia">👩 Para a Thalia</button><button type="button" data-p="aurora">🤖 Para a Aurora</button></div>
+      <label id="cvTrEw" hidden>Etapa em que a Aurora continua<select id="cvTrE"></select></label>
+      <label>Orientação para quem recebe<textarea id="cvTrO" placeholder="Ex.: já passei o valor de Pedagogia, falta mandar o RG e o comprovante de residência."></textarea></label>
+      <p class="cv-err" id="cvTrErr"></p><div class="pe"><button type="button" class="btn ghost" id="cvTrX">Cancelar</button><button type="button" class="btn" id="cvTrOk">Transferir</button></div></div></div>
+    <div class="cv-zoom" id="cvZoom" title="Fechar"><img alt="Foto ampliada"></div>
   </section>
   <div id="geral">
     <section class="grid2">
@@ -637,43 +662,116 @@ function cvDesenhaLista(){
     :`<div class="empty">${q?'Nenhuma conversa com essa busca.':f?'Nenhuma conversa neste filtro.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
   $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
 }
-async function cvAbre(jid){CV.jid=jid;CV.msgs=[];$('#cvW').classList.add('aberta');cvDesenhaLista();$('#cvM').innerHTML='<div class="empty">Carregando…</div>';cvLado();await cvMsgs(true)}
-function cvFecha(){CV.jid='';$('#cvW').classList.remove('aberta');cvDesenhaLista()}
+async function cvAbre(jid){CV.jid=jid;CV.msgs=[];CV.notas=[];cvLimpaArq();$('#cvW').classList.add('aberta');$('#cvW').classList.remove('lado');document.body.classList.add('cv-aberta');cvDesenhaLista();$('#cvM').innerHTML='<div class="empty">Carregando…</div>';cvLado();cvNotas();await cvMsgs(true)}
+function cvFecha(){CV.jid='';cvParaGravacao(false);$('#cvW').classList.remove('aberta','lado');document.body.classList.remove('cv-aberta');cvDesenhaLista()}
+// Foto, áudio, vídeo e documento dentro do balão. O arquivo vem do portal, que busca na conexão do WhatsApp.
+function midiaHtml(m){const md=m.midia;if(!md)return '';
+  if(String(m.id).startsWith('local-'))return `<div class="muted" style="font-size:12px">${md.tipo==='audio'?'🎤 Áudio enviado':'📎 '+esc(md.nome||'Arquivo enviado')}</div>`;
+  const u='/aura/whatsapp/midia?id='+encodeURIComponent(m.id);
+  if(md.tipo==='imagem'||md.tipo==='figurinha')return `<img loading="lazy" src="${u}" alt="Foto" data-zoom="1">`;
+  if(md.tipo==='audio')return `<audio controls preload="none" src="${u}&mp4=1"></audio>`;
+  if(md.tipo==='video')return `<video controls preload="none" src="${u}"></video>`;
+  return `<a class="cv-doc" href="${u}" target="_blank" rel="noopener">📄 ${esc(md.nome||'Documento')}</a>`}
 function cvDesenhaMsgs(rolar){
   const box=$('#cvM'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<80;let dia='';
-  box.innerHTML=CV.msgs.length?CV.msgs.map(m=>{const d=m.em?new Date(m.em):null;const ds=d?d.toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'';
+  const c=CV.lista.find(x=>x.jid===CV.jid)||{};
+  // Mensagens e transferências (orientações) na mesma linha do tempo.
+  const itens=CV.msgs.map(m=>({k:'m',em:m.em,m})).concat((CV.notas||[]).map(n=>({k:'n',em:n.em,n}))).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||'')));
+  box.innerHTML=itens.length?itens.map(it=>{const d=it.em?new Date(it.em):null;const ds=d?d.toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'';
     const sep=ds&&ds!==dia?(dia=ds,`<div class="cv-dia">${esc(ds)}</div>`):'';
-    const c=CV.lista.find(x=>x.jid===CV.jid)||{},au=autorDe(c.numero,m);
-    return sep+`<div class="msg ${au.tipo==='lead'?'l':au.tipo==='aurora'?'a':'a e'}">${esc(au.texto)}<small style="display:block;opacity:.8;font-size:10.5px;margin-top:3px">${au.tipo==='aurora'?'🤖 ':au.tipo==='equipe'?'👤 ':''}${esc(au.nome)}${d?' · '+hhmm(d):''}</small></div>`}).join('')
+    if(it.k==='n'){const n=it.n;return sep+`<div class="cv-nota"><b>↪ ${esc(n.por||'Equipe')} transferiu para ${n.para==='thalia'?'a Thalia':'a Aurora'}</b>${n.orientacao?'\n'+esc(n.orientacao):''}<small>${n.etapa&&NOMES[n.etapa]?'Etapa: '+esc(NOMES[n.etapa])+' · ':''}${d?hhmm(d):''}</small></div>`}
+    const m=it.m,corpo=m.midia?{...m,texto:m.midia.legenda}:m,au=autorDe(c.numero,corpo);
+    return sep+`<div class="msg ${au.tipo==='lead'?'l':au.tipo==='aurora'?'a':'a e'}">${midiaHtml(m)}${au.texto?esc(au.texto):''}<small style="display:block;opacity:.8;font-size:10.5px;margin-top:3px">${au.tipo==='aurora'?'🤖 ':au.tipo==='equipe'?'👤 ':''}${esc(au.nome)}${d?' · '+hhmm(d):''}</small></div>`}).join('')
     :'<div class="empty">Nenhuma mensagem guardada desta conversa ainda. As novas aparecem aqui.</div>';
   if(rolar||noFim)box.scrollTop=box.scrollHeight;
 }
+async function cvNotas(){const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;const jid=CV.jid;
+  try{const j=await cvGet('/aura/whatsapp/notas?numero='+encodeURIComponent(l.numero));if(!j.ok||jid!==CV.jid)return;CV.notas=j.notas||[];cvDesenhaMsgs(false);cvLado()}catch(e){}}
+$('#cvM').addEventListener('click',e=>{const i=e.target.closest('img[data-zoom]');if(!i)return;$('#cvZoom img').src=i.src;$('#cvZoom').classList.add('on')});
+$('#cvZoom').onclick=()=>$('#cvZoom').classList.remove('on');
 async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid;
   try{const j=await cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(jid));if(!j.ok||jid!==CV.jid)return;
     const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(j.mensagens)===ids(CV.msgs))return;CV.msgs=j.mensagens;cvDesenhaMsgs(rolar)}catch(e){}}
 function cvLado(){
   const c=CV.lista.find(x=>x.jid===CV.jid)||{};const l=leadDe(c);
   const w=comQuem(l);
-  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()">◀</button><div><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>`;
+  const acoes=`<span class="cv-acoes">${l&&D.podeMover?'<button type="button" class="btn ghost" onclick="cvTrAbre()">↪ Transferir</button>':''}<button type="button" class="btn ghost cv-info" onclick="document.getElementById(\'cvW\').classList.toggle(\'lado\')">ⓘ Lead</button></span>`;
+  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()" aria-label="Voltar para a lista">◀</button><div style="min-width:0"><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>${acoes}`;
+  const fechaLado='<button type="button" class="btn ghost cv-lado-x" onclick="document.getElementById(\'cvW\').classList.remove(\'lado\')">✕ Fechar</button>';
+  const ult=(CV.notas||[])[0];
   if(l){const ic=INST[instDe(l)];
-    $('#cvP').innerHTML=`<div class="card cv-lead" style="--ic:${ic[1]}"><div>${tag(l)} <span class="pill" style="color:${ic[1]}">${esc(ic[0])}</span></div><h3>${esc(l.nome||l.numero)}</h3>
+    $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead" style="--ic:${ic[1]}"><div>${tag(l)} <span class="pill" style="color:${ic[1]}">${esc(ic[0])}</span></div><h3>${esc(l.nome||l.numero)}</h3>
       <p><span class="pill" style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||etapaDe(l))}</span> <span class="muted" style="font-size:12px">há ${tempo(minDesde(l))} nesta etapa</span></p>
       <p class="muted" style="font-size:12.5px">${esc(l.curso_interesse||'Curso não informado')} · ${esc(l.cidade||'cidade não informada')}</p>
-      ${l.resumo?`<p style="font-size:12.5px">${esc(l.resumo)}</p>`:''}<button type="button" class="btn" onclick="abrir('${esc(l.numero)}')">Abrir ficha e mover etapa</button></div>`;
+      ${l.resumo?`<p style="font-size:12.5px">${esc(l.resumo)}</p>`:''}
+      ${ult&&ult.orientacao?`<div class="cv-nota" style="margin:4px 0;max-width:none"><b>Última orientação · ${esc(ult.por)}</b>\n${esc(ult.orientacao)}<small>${fmt(ult.em)}</small></div>`:''}
+      ${D.podeMover?'<button type="button" class="btn" onclick="cvTrAbre()">↪ Transferir com orientação</button>':''}<button type="button" class="btn ghost" onclick="abrir('${esc(l.numero)}')">Abrir ficha completa</button></div>`;
   }else{
-    $('#cvP').innerHTML=`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
+    $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
   }
-  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvErr').textContent='';
-  $('#cvTx').placeholder=pode?'Escreva a mensagem (Enter envia, Shift+Enter pula linha)':'Este contato esconde o número; responda pelo celular.';
+  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode||!window.MediaRecorder;$('#cvErr').textContent='';
+  $('#cvTx').placeholder=pode?'Escreva a mensagem':'Este contato esconde o número; responda pelo celular.';
 }
 function cvNovoLead(){const c=CV.lista.find(x=>x.jid===CV.jid);const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
   const n=String(c.numero||'');document.getElementById('cxT').value=n.startsWith('55')?n.slice(2):n;if(c.nome)document.getElementById('cxN').value=c.nome}
-async function cvEnvia(ev){ev.preventDefault();const c=CV.lista.find(x=>x.jid===CV.jid);const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero||!t)return;
+const meuNome=()=>String(D.usuario||'').trim().split(/\s+/)[0]||'Equipe';
+const tamanho=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function cvLimpaArq(){CV.arq=null;if($('#cvFile'))$('#cvFile').value='';if($('#cvArq')){$('#cvArq').hidden=true;$('#cvArq').innerHTML=''}}
+// Envia um arquivo (foto, vídeo, documento ou o áudio gravado). A legenda é o texto da caixa.
+async function cvEnviaArquivo(arquivo,legenda){const c=CV.lista.find(x=>x.jid===CV.jid);if(!c||!c.numero)return false;
+  if(arquivo.size>16*1048576){$('#cvErr').textContent='O arquivo passa de 16 MB, o limite do WhatsApp.';return false}
+  const fd=new FormData();fd.append('numero',c.numero);fd.append('legenda',legenda||'');fd.append('arquivo',arquivo,arquivo.name||'arquivo');
+  $('#cvE').disabled=true;$('#cvErr').textContent='Enviando…';
+  const j=await fetch('/aura/whatsapp/enviar-arquivo',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({ok:false,erro:'falha de rede'}));
+  $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar o arquivo.';return false}
+  $('#cvErr').textContent='';const audio=/^audio\//.test(arquivo.type);
+  CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'',em:new Date().toISOString(),nome:'',midia:{tipo:audio?'audio':'documento',nome:arquivo.name,legenda:audio?'':'*'+meuNome()+':*'+(legenda?'\n'+legenda:'')}});
+  cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),2500);return true}
+async function cvEnvia(ev){ev.preventDefault();const c=CV.lista.find(x=>x.jid===CV.jid);const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero)return;
+  if(CV.arq){if(await cvEnviaArquivo(CV.arq,t)){tx.value='';cvLimpaArq()}return}
+  if(!t)return;
   $('#cvE').disabled=true;$('#cvErr').textContent='';
   const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
   $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar.';return}
-  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+(String(D.usuario||'').trim().split(/\s+/)[0]||'Equipe')+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
+  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+meuNome()+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
 }
+$('#cvClip').onclick=()=>$('#cvFile').click();
+$('#cvFile').onchange=function(){const f=this.files&&this.files[0];if(!f)return;CV.arq=f;
+  $('#cvArq').innerHTML=`📎 <span>${esc(f.name)} · ${tamanho(f.size)}</span><small class="muted">o texto vira a legenda</small><button type="button" aria-label="Tirar arquivo">✕</button>`;$('#cvArq').hidden=false;
+  $('#cvArq').querySelector('button').onclick=cvLimpaArq;$('#cvTx').focus()};
+// Gravar áudio pelo microfone (computador ou celular). Vai para o lead como mensagem de voz.
+let rec=null,recPartes=[],recT0=0,recTimer=null;
+async function cvGrava(){if(rec)return;$('#cvErr').textContent='';
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('#cvErr').textContent='Não consegui usar o microfone. Libere o acesso ao microfone no navegador e tente de novo.';return}
+  const tipo=['audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  rec=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined);recPartes=[];rec.ondataavailable=e=>{if(e.data.size)recPartes.push(e.data)};rec.start();recT0=Date.now();
+  $('#cvF').classList.add('gravando');$('#cvRec').hidden=false;
+  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recT0)/1000);$('#cvRecT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=300)cvParaGravacao(true)},250)}
+function cvParaGravacao(enviar){if(!rec)return;const r=rec;rec=null;clearInterval(recTimer);$('#cvF').classList.remove('gravando');$('#cvRec').hidden=true;$('#cvRecT').textContent='0:00';
+  r.onstop=async()=>{r.stream.getTracks().forEach(t=>t.stop());if(!enviar||!recPartes.length)return;
+    const tipo=(r.mimeType||'audio/webm').split(';')[0],ext=tipo.includes('mp4')?'m4a':tipo.includes('ogg')?'ogg':'webm';
+    await cvEnviaArquivo(new File(recPartes,'audio-'+Date.now()+'.'+ext,{type:tipo}),'')};r.stop()}
+$('#cvMic').onclick=cvGrava;$('#cvRecX').onclick=()=>cvParaGravacao(false);$('#cvRecOk').onclick=()=>cvParaGravacao(true);
+// Transferir com orientação: para a Thalia (etapa "Com a Thalia") ou de volta para a Aurora (com recado para ela).
+const TR={para:''};
+function cvTrAbre(){const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;TR.para='';
+  $('#cvTrSub').textContent=(l.nome||l.numero)+' · hoje: '+(NOMES[etapaDe(l)]||etapaDe(l));$('#cvTrO').value='';$('#cvTrErr').textContent='';
+  const ini=etapaDe(l)==='aguardando_thalia'?'valor_apresentado':etapaDe(l);
+  $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
+  document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.classList.remove('on'));$('#cvTrEw').hidden=true;$('#cvTr').classList.add('on')}
+document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.onclick=()=>{TR.para=b.dataset.p;document.querySelectorAll('#cvTr .cv-esc button').forEach(x=>x.classList.toggle('on',x===b));$('#cvTrEw').hidden=TR.para!=='aurora';$('#cvTrO').focus()});
+$('#cvTrX').onclick=()=>$('#cvTr').classList.remove('on');
+$('#cvTr').onclick=e=>{if(e.target.id==='cvTr')$('#cvTr').classList.remove('on')};
+$('#cvTrOk').onclick=async()=>{const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;
+  if(!TR.para){$('#cvTrErr').textContent='Escolha para quem transferir.';return}
+  const o=$('#cvTrO').value.trim();if(TR.para==='aurora'&&!o){$('#cvTrErr').textContent='Escreva a orientação para a Aurora.';return}
+  const b=$('#cvTrOk');b.disabled=true;$('#cvTrErr').textContent='Transferindo…';
+  const j=await cvPost('/aura/whatsapp/transferir',{numero:l.numero,de:etapaDe(l),para:TR.para,orientacao:o,etapa:TR.para==='aurora'?$('#cvTrE').value:'',nome:l.nome||''}).catch(()=>({ok:false,erro:'falha de rede'}));
+  b.disabled=false;if(!j.ok){$('#cvTrErr').textContent=j.erro||'Não consegui transferir.';return}
+  if(TR.para==='thalia'){l.etapa='aguardando_thalia';l.status='thalia';l.repassado_em=new Date().toISOString()}else{l.etapa=$('#cvTrE').value;l.status='conversando'}
+  l.etapa_em=new Date().toISOString();$('#cvTr').classList.remove('on');
+  render();cvLado();cvNotas();
+  $('#cvErr').textContent=(j.teste?'Versão de teste: a etapa não foi gravada no funil. ':'')+(j.aviso||(j.resposta?'Aurora: '+j.resposta:''))};
 $('#cvF').onsubmit=cvEnvia;
 $('#cvTx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cvF').requestSubmit()}};
 $('#cvQ').oninput=cvDesenhaLista;
@@ -689,7 +787,7 @@ setInterval(()=>{if(!visC()||document.hidden)return;CV.tique++;
 // digitando, arrastando um card ou interagiu há menos de 15 s).
 let mexeuEm=0;
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{mexeuEm=Date.now()},{passive:true}));
-const ocupado=()=>document.hidden||arrasto||document.querySelector('#dw.on')||document.querySelector('#perPop.on')||document.querySelector('.cx-bg.on')||document.activeElement.matches('input,select,textarea')||Date.now()-mexeuEm<15000;
+const ocupado=()=>document.hidden||arrasto||document.querySelector('#dw.on')||document.querySelector('#cvTr.on')||!!rec||document.querySelector('#perPop.on')||document.querySelector('.cx-bg.on')||document.activeElement.matches('input,select,textarea')||Date.now()-mexeuEm<15000;
 async function atualiza(){
   if(ocupado())return;
   try{

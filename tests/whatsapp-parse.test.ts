@@ -1,5 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { assinar, chaveTelefone, envioLiberado, tiraAssinatura, numeroDoJid, parseConversas, parseEnvio, parseMensagens, textoDaMensagem } from "@/lib/whatsapp/parse";
+import {
+  assinar,
+  chaveTelefone,
+  envioLiberado,
+  midiaDaMensagem,
+  mimeSeguro,
+  numeroDoJid,
+  parseConversas,
+  parseEnvio,
+  parseMensagens,
+  parseTransferencia,
+  textoDaMensagem,
+  tipoDeEnvio,
+  tiraAssinatura,
+} from "@/lib/whatsapp/parse";
+
+describe("mídia", () => {
+  it("reconhece foto, áudio e documento", () => {
+    expect(midiaDaMensagem({ imageMessage: { mimetype: "image/jpeg", caption: "rg" } })).toMatchObject({ tipo: "imagem", legenda: "rg" });
+    expect(midiaDaMensagem({ audioMessage: { mimetype: "audio/ogg; codecs=opus", seconds: 12 } })).toMatchObject({ tipo: "audio", segundos: 12 });
+    expect(midiaDaMensagem({ documentWithCaptionMessage: { message: { documentMessage: { mimetype: "application/pdf", fileName: "rg.pdf" } } } })).toMatchObject({ tipo: "documento", nome: "rg.pdf" });
+    expect(midiaDaMensagem({ conversation: "oi" })).toBeNull();
+  });
+  it("escolhe como enviar e só mostra tipos seguros", () => {
+    expect(tipoDeEnvio("image/png")).toBe("image");
+    expect(tipoDeEnvio("audio/webm;codecs=opus")).toBe("audio");
+    expect(tipoDeEnvio("application/pdf")).toBe("document");
+    expect(mimeSeguro("text/html")).toBe("application/octet-stream");
+    expect(mimeSeguro("image/svg+xml")).toBe("application/octet-stream");
+    expect(mimeSeguro("audio/ogg; codecs=opus")).toBe("audio/ogg");
+  });
+  it("assinatura sem texto (foto sem legenda)", () => {
+    expect(assinar("Thalia", "")).toBe("*Thalia:*");
+    expect(tiraAssinatura("*Thalia:*")).toEqual({ autor: "Thalia", texto: "" });
+  });
+});
+
+describe("transferência", () => {
+  const E = ["novo", "aguardando_thalia", "documentos"];
+  it("para a Thalia basta o número; para a Aurora precisa de orientação ou etapa", () => {
+    expect(parseTransferencia({ numero: "5547999998888", para: "thalia" }, E)).toMatchObject({ para: "thalia" });
+    expect(parseTransferencia({ numero: "5547999998888", para: "aurora" }, E)).toBeNull();
+    expect(parseTransferencia({ numero: "5547999998888", para: "aurora", etapa: "documentos" }, E)).toMatchObject({ etapa: "documentos" });
+    expect(parseTransferencia({ numero: "5547999998888", para: "outro", orientacao: "x" }, E)).toBeNull();
+  });
+});
 
 describe("números", () => {
   it("tira o número do jid e ignora grupos e @lid", () => {
