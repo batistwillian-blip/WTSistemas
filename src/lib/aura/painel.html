@@ -126,6 +126,7 @@ td .nv{margin-bottom:6px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
 body[data-vis="c"] .cx-fab{display:none!important}.cv-atalhos{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.cv-atalhos .btn{padding:8px 12px;font-size:12.5px}
+.cv-trava{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--v) 14%,transparent);font-size:13px}.cv-trava[hidden]{display:none}.cv-trava span{flex:1;min-width:200px}
 .cv-abas{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cv-abas button{border:0;background:none;color:var(--muted);padding:9px 6px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;border-bottom:2px solid transparent}.cv-abas button.on{color:var(--ink);background:var(--glass2);border-bottom-color:var(--v2)}.cv-abas b{font-weight:600;opacity:.7}
 .cv-aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--glass2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}.cv-aviso[hidden]{display:none}
 .cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
@@ -226,7 +227,7 @@ $('#app').innerHTML=`
     <div class="cv-w" id="cvW" hidden>
       <aside class="cv-lista"><div class="cv-topl"><input id="cvQ" placeholder="Buscar conversa ou lead" autocomplete="off">${D.podeWhats?'<button type="button" class="btn cv-nova" id="cvNova" title="Começar uma conversa nova">＋ Nova</button>':''}</div><div class="cv-abas" id="cvAbas" role="tablist"><button type="button" data-a="abertas" class="on">Abertas <b></b></button><button type="button" data-a="finalizadas">Finalizadas <b></b></button></div><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
       <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
-        <form class="cv-form" id="cvF" hidden><div class="cv-arq" id="cvArq" hidden></div><button type="button" class="cv-ic" id="cvClip" title="Enviar foto, vídeo ou documento" aria-label="Anexar arquivo">📎</button><button type="button" class="cv-ic" id="cvEmoB" title="Emojis" aria-label="Escolher emoji" aria-expanded="false">😊</button><div class="cv-emo" id="cvEmo" hidden></div><input type="file" id="cvFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,audio/*"><textarea id="cvTx" rows="1"></textarea><button type="button" class="cv-ic" id="cvMic" title="Gravar áudio" aria-label="Gravar áudio">🎤</button><button class="btn" id="cvE" type="submit">Enviar</button>
+        <div class="cv-trava" id="cvTrava" hidden><span>🤖 <b>A Aurora está atendendo esta conversa.</b> Para escrever, puxe a conversa para você: ela vai para "Com a Thalia" no Kanban.</span><button type="button" class="btn" id="cvPuxa">👩 Puxar conversa</button></div><form class="cv-form" id="cvF" hidden><div class="cv-arq" id="cvArq" hidden></div><button type="button" class="cv-ic" id="cvClip" title="Enviar foto, vídeo ou documento" aria-label="Anexar arquivo">📎</button><button type="button" class="cv-ic" id="cvEmoB" title="Emojis" aria-label="Escolher emoji" aria-expanded="false">😊</button><div class="cv-emo" id="cvEmo" hidden></div><input type="file" id="cvFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,audio/*"><textarea id="cvTx" rows="1"></textarea><button type="button" class="cv-ic" id="cvMic" title="Gravar áudio" aria-label="Gravar áudio">🎤</button><button class="btn" id="cvE" type="submit">Enviar</button>
           <div class="cv-rec" id="cvRec" hidden><span class="cv-recdot"></span><b id="cvRecT" class="mono">0:00</b><span class="muted">Gravando áudio…</span><span style="flex:1"></span><button type="button" class="btn ghost" id="cvRecX">Cancelar</button><button type="button" class="btn" id="cvRecOk">Enviar áudio</button></div><p class="cv-err" id="cvErr"></p></form></div>
       <aside class="cv-lado" id="cvP"></aside>
     </div>
@@ -771,7 +772,9 @@ function cvLado(){
   }else{
     $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
   }
-  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode;if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
+  const comAurora=!!l&&comQuem(l).k==='aurora';$('#cvTrava').hidden=!(D.podeWhats&&comAurora);
+  $('#cvPuxa').hidden=!D.podeMover;
+  const pode=D.podeWhats&&!!c.numero&&!comAurora;$('#cvF').hidden=!D.podeWhats||comAurora;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode;if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
   $('#cvTx').placeholder=pode?'Escreva a mensagem':'Este contato esconde o número; responda pelo celular.';
 }
 function cvNovoLead(){const c=cvAtual();const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
@@ -841,6 +844,12 @@ document.querySelectorAll('#cvAbas button').forEach(b=>b.onclick=()=>{CV.aba=b.d
 function cvAltura(){const w=$('#cvW');if(!visC()||w.hidden)return;const top=w.getBoundingClientRect().top+scrollY;
   w.style.setProperty('--cvH',Math.max(380,Math.round(innerHeight-top-14))+'px')}
 addEventListener('resize',cvAltura);if(window.ResizeObserver)new ResizeObserver(()=>cvAltura()).observe(document.documentElement);document.querySelectorAll('#vis button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(cvAltura)));
+async function cvPuxar(){const c=cvAtual(),l=leadDe(c);if(!l)return;const b=$('#cvPuxa');b.disabled=true;b.textContent='Puxando…';
+  const j=await cvPost('/aura/whatsapp/transferir',{numero:l.numero,de:etapaDe(l),para:'thalia',orientacao:'Conversa puxada por '+(D.usuario||'equipe')+' para atender.',nome:l.nome||''}).catch(()=>({ok:false,erro:'falha de rede'}));
+  b.disabled=false;b.textContent='👩 Puxar conversa';if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui puxar a conversa.';$('#cvF').hidden=false;return}
+  l.etapa='aguardando_thalia';l.status='thalia';l.repassado_em=l.etapa_em=new Date().toISOString();render();cvLado();cvNotas();$('#cvTx').focus();
+  cvAvisa('Conversa com você. Enquanto a Netsapp estiver ligada, assuma também o ticket lá para a Aurora não responder junto.')}
+$('#cvPuxa').onclick=cvPuxar;
 // Nova conversa: escolher um lead (pelo nome) ou digitar o número, e mandar a primeira mensagem.
 const achaConversa=n=>CV.lista.find(c=>c.numero&&chaveTel(c.numero)===chaveTel(n));
 function cvNovaAbre(pre){$('#cvNvN').value=pre||'';$('#cvNvT').value='';$('#cvNvErr').textContent='';cvNvSug();$('#cvNv').classList.add('on');setTimeout(()=>(pre?$('#cvNvT'):$('#cvNvN')).focus(),30)}
@@ -852,6 +861,7 @@ async function cvNvEnvia(){let n=$('#cvNvN').value.replace(/\D/g,'');const t=$('
   if(n.length===10||n.length===11)n='55'+n;
   if(n.length<12||n.length>13){er.textContent='Informe o WhatsApp com DDD (ex.: 47 99999-8888) ou escolha um lead da lista.';return}
   if(!t){er.textContent='Escreva a primeira mensagem.';return}
+  {const ld=todos.find(l=>chaveTel(l.numero)===chaveTel(n));if(ld&&comQuem(ld).k==='aurora'){er.textContent='Esse lead está com a Aurora. Abra a conversa dele e toque em "Puxar conversa" antes de escrever.';return}}
   const b=$('#cvNvOk');b.disabled=true;er.textContent='Enviando…';
   const j=await cvPost('/aura/whatsapp/enviar',{numero:n,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));b.disabled=false;
   if(!j.ok){er.textContent=j.erro||'Não foi possível enviar.';return}
