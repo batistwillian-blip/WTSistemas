@@ -3,7 +3,7 @@ import { auraCan, auraPermsOf, parseAuraPerms } from "@/lib/aura/perms";
 
 describe("auraPermsOf", () => {
   it("master pode tudo, mesmo sem nada marcado", () => {
-    expect(auraPermsOf({ isAdmin: true, auraPerms: [] })).toEqual(["ver", "mover", "ensinar", "lead"]);
+    expect(auraPermsOf({ isAdmin: true, auraPerms: [] })).toEqual(["ver", "mover", "ensinar", "lead", "whatsapp"]);
   });
   it("sem 'ver' nenhuma ação vale", () => {
     expect(auraPermsOf({ isAdmin: false, auraPerms: ["mover", "lead"] })).toEqual([]);

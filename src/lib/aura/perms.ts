@@ -1,6 +1,6 @@
 // Permissões da Central de vendas da Aura, uma por ação (puro, sem servidor, para poder testar).
 
-export const AURA_PERMS = ["ver", "mover", "ensinar", "lead"] as const;
+export const AURA_PERMS = ["ver", "mover", "ensinar", "lead", "whatsapp"] as const;
 export type AuraPerm = (typeof AURA_PERMS)[number];
 
 export const auraPermLabels: Record<AuraPerm, { titulo: string; desc: string }> = {
@@ -8,6 +8,7 @@ export const auraPermLabels: Record<AuraPerm, { titulo: string; desc: string }> 
   mover: { titulo: "Mover cards", desc: "Arrastar o lead de etapa, marcar matrícula ou perda." },
   ensinar: { titulo: "Ensinar a Aurora", desc: "Escrever e remover orientações que a Aurora segue em todas as conversas." },
   lead: { titulo: "Adicionar lead", desc: "Cadastrar quem chegou por indicação, no polo ou por ligação." },
+  whatsapp: { titulo: "Responder no WhatsApp", desc: "Escrever para o lead pelo WhatsApp comercial, na aba Conversas da Central." },
 };
 
 /** O que o usuário pode fazer na Central. O master pode tudo; sem "ver", nenhuma outra ação vale. */

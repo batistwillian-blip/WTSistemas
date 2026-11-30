@@ -125,6 +125,24 @@ td .nv{margin-bottom:6px}
 .msg small{display:block;opacity:.7;font-size:10.5px;margin-top:3px}
 .btn{border:0;border-radius:11px;padding:9px 14px;cursor:pointer;font:700 13px "Plus Jakarta Sans",sans-serif;color:#fff;background:var(--v)}
 .btn:hover{background:#7426F0}
+/* Conversas: lista | conversa | lead, como um WhatsApp Web com o funil ao lado */
+.cv-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.cv-st{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}.cv-st.off{color:var(--warn)}.cv-st .dot.off{background:var(--warn);animation:none}
+.cv-con{max-width:560px}.cv-con ol{padding-left:20px;line-height:1.7}.cv-qr{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px}.cv-qr img{width:260px;max-width:100%;background:#fff;border-radius:14px;padding:10px}
+.cv-w{display:grid;grid-template-columns:320px minmax(0,1fr) 300px;height:calc(100vh - 230px);min-height:480px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--glass)}
+.cv-w[hidden]{display:none}body[data-vis="c"] #alunosBox{display:none!important}
+.cv-lista{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}.cv-lista input{flex:none;margin:12px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
+#cvL{overflow-y:auto;flex:1}.cv-it{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;padding:10px 14px;border:0;border-left:3px solid transparent;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.cv-it:hover{background:var(--glass2)}.cv-it.on{background:var(--glass2);border-left-color:var(--ic)}.cv-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--ic) 25%,transparent);color:var(--ic);border:1px solid var(--ic)}
+.cv-tx{min-width:0;display:flex;flex-direction:column}.cv-tx b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cv-tx small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cv-tx i{font-style:normal;font-size:11px;color:var(--muted2)}
+.cv-h{font-size:11px;color:var(--muted2);display:flex;flex-direction:column;align-items:flex-end;gap:4px}.cv-h em{font-style:normal;background:var(--p);color:#07131a;font-weight:800;border-radius:999px;padding:1px 7px}
+.cv-chat{display:flex;flex-direction:column;min-width:0;min-height:0}.cv-topo{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:58px}.cv-topo div{display:flex;flex-direction:column}.cv-topo small{color:var(--muted);font-size:12px}
+.cv-volta{display:none}.cv-msgs{flex:1;overflow-y:auto;padding:12px 18px}.cv-dia{text-align:center;font-size:11px;color:var(--muted2);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.08em}
+.cv-form{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.cv-form[hidden]{display:none}.cv-form textarea{resize:none;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:13.5px}
+.cv-err{grid-column:1/-1;margin:0;color:var(--bad);font-size:12px}.cv-err:empty{display:none}
+.cv-lado{border-left:1px solid var(--line);overflow-y:auto;padding:14px}.cv-lead{display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--ic,var(--line))}.cv-lead h3{margin:4px 0 0;font-size:16px}.cv-lead p{margin:0}
+@media(max-width:1100px){.cv-w{grid-template-columns:300px minmax(0,1fr)}.cv-lado{display:none}}
+@media(max-width:700px){.cv-w{grid-template-columns:1fr;height:calc(100vh - 160px)}.cv-chat{display:none}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}.cv-volta{display:inline-block}}
 .btn.ghost{background:var(--glass2);border:1px solid var(--line);font-weight:600}
 .mv{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 #geral{display:grid;gap:18px}
@@ -155,7 +173,7 @@ $('#app').innerHTML=`
   <div class="brand"><div class="orb" aria-hidden="true">a</div><div><h1>Central de vendas Aura</h1><small>UNIFAEL · CEFE Educa · AGTU · Balneário Camboriú</small></div></div>
   <span class="live"><span class="dot"></span>Aurora atendendo 24h</span>
   <span class="relogio" id="relogio" title="Data e hora de Brasília"></span>
-  <div class="seg" id="vis"><button data-v="g" class="on">Painel</button><button data-v="k">Kanban</button></div>
+  <div class="seg" id="vis"><button data-v="g" class="on">Painel</button><button data-v="k">Kanban</button><button data-v="c">Conversas</button></div>
   <div class="perw"><div class="seg" id="per"><button data-d="1">Hoje</button><button data-d="-1">Ontem</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button><button data-d="0">Tudo</button><button data-d="c" id="perC" title="Escolher de tal data até tal data">📅 Datas</button></div><div class="per-pop" id="perPop"><label>De<input type="date" id="perDe"></label><label>Até<input type="date" id="perAte"></label><button type="button" id="perOk">Aplicar</button><p id="perErr"></p></div></div>
   <div class="seg wt"><a href="/inicio">← Início</a><span>${esc(D.usuario)}</span><form method="post" action="/sair"><button>Sair</button></form><span class="wtby">por <b>WT</b> Sistemas</span></div>
 </header>
@@ -164,6 +182,16 @@ $('#app').innerHTML=`
   <section class="metas" id="meta"></section>
   <section class="kpis" id="kpis"></section>
   <section id="kanban" style="display:none"><div class="kb-nav" id="kbn"><button type="button" id="kbe" title="Rolar para a esquerda">◀</button><div class="kb-top" id="kbt"><div id="kbtw"></div></div><button type="button" id="kbd" title="Rolar para a direita">▶</button></div><div class="kb" id="kb"></div><p class="muted" style="margin:6px 2px">${D.podeMover?'Arraste o card ou clique nele e use "Mover para".':'Seu acesso é só de consulta: clique no card para ver os detalhes.'} Matriculado é sempre confirmado por uma pessoa.</p></section>
+  <section id="conversas" style="display:none">
+    <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
+    <div id="cvCon"></div>
+    <div class="cv-w" id="cvW" hidden>
+      <aside class="cv-lista"><input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
+      <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
+        <form class="cv-form" id="cvF" hidden><textarea id="cvTx" rows="2"></textarea><button class="btn" id="cvE" type="submit">Enviar</button><p class="cv-err" id="cvErr"></p></form></div>
+      <aside class="cv-lado" id="cvP"></aside>
+    </div>
+  </section>
   <div id="geral">
     <section class="grid2">
       <div class="card"><h2>Funil e conversão entre etapas <small id="funilSub"></small></h2><div id="funil"></div><p class="muted" style="margin:8px 0 0;font-size:12px">Leads que chegaram ao período e até onde avançaram. Em laranja, as passagens em que menos da metade segue adiante.</p></div>
@@ -407,7 +435,7 @@ $('#perOk').onclick=()=>{const de=$('#perDe').value,ate=$('#perAte').value;
   const br=v=>v.slice(8,10)+'/'+v.slice(5,7);$('#perC').textContent='📅 '+(de===ate?br(de):br(de)+' a '+br(ate));
   marcaPer($('#perC'));perPop.classList.remove('on');render()};
 addEventListener('click',e=>{if(perPop.classList.contains('on')&&!e.target.closest('.perw'))perPop.classList.remove('on')});
-document.querySelectorAll('#vis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vis button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.v==='k';try{localStorage.setItem('aura-vis',b.dataset.v)}catch(e){}$('#kanban').style.display=k?'block':'none';$('#geral').style.display=k?'none':'grid';$('#kpis').style.display=k?'none':'grid'});
+document.querySelectorAll('#vis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vis button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.v==='k';try{localStorage.setItem('aura-vis',b.dataset.v)}catch(e){}const c=b.dataset.v==='c';document.body.dataset.vis=b.dataset.v;$('#kanban').style.display=k?'block':'none';$('#geral').style.display=k||c?'none':'grid';$('#kpis').style.display=k||c?'none':'grid';$('#meta').style.display=c?'none':'';$('#conversas').style.display=c?'block':'none';if(c)cvEstado()});
 ['#q','#fs','#fe'].forEach(s=>$(s).oninput=tabela);
 // Relógio do topo, sempre na hora de Brasília. Ex.: "dom, 29/11 14:32 (Brasília)".
 const relFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -424,7 +452,7 @@ render();
   addEventListener('resize',barraKb);
   document.querySelectorAll('#vis button').forEach(b=>b.addEventListener('click',()=>setTimeout(barraKb,30)));
   // A página recarrega sozinha a cada 60 s: volta para a mesma visão (Painel ou Kanban).
-  try{if(localStorage.getItem('aura-vis')==='k')document.querySelector('#vis button[data-v="k"]').click()}catch(e){}}
+  try{const v=localStorage.getItem('aura-vis');if(v==='k'||v==='c')document.querySelector('#vis button[data-v="'+v+'"]').click()}catch(e){}}
 // ---- Ensinar a Aurora e adicionar lead (cada botão só para quem tem a permissão) ----
 if(D.podeEnsinar||D.podeLead){
   const ORIG=[['indicacao','Indicação'],['presencial','Veio ao polo'],['telefone','Ligação'],['instagram','Instagram / Facebook'],['ex_aluno','Ex-aluno / rematrícula'],['outro','Outro']];
@@ -533,6 +561,95 @@ if(D.podeEnsinar||D.podeLead){
   el('cxIt').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();envia()}};
 }
 // Atualização automática a cada 60 s SEM recarregar a página: busca os dados novos e redesenha no lugar,
+// ---- Conversas do WhatsApp comercial (aba Conversas) ----
+// A Central entra como mais um aparelho conectado ao número (igual ao WhatsApp Web) e lê as conversas
+// pela nossa conexão (Evolution API). A Netsapp e a Aurora continuam funcionando como antes.
+const CV={lista:[],jid:'',msgs:[],est:null,tique:0};
+const chaveTel=n=>{const d=String(n||'').replace(/\D/g,'');return d.startsWith('55')&&d.length>=12?d.slice(0,4)+d.slice(-8):d};
+let porTel={};const idxTel=()=>{porTel={};todos.forEach(l=>{if(l.numero)porTel[chaveTel(l.numero)]=l})};
+const leadDe=c=>c&&c.numero?porTel[chaveTel(c.numero)]:null;
+const visC=()=>$('#conversas').style.display==='block';
+const hhmm=d=>d.toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const hora=s=>{const d=dt(s);if(!d)return '';const hj=zera(new Date());return d>=hj?hhmm(d):d>=new Date(hj.getTime()-864e5)?'ontem':d.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})};
+async function cvGet(u){const r=await fetch(u,{cache:'no-store'});if(r.status===401){location.href='/login';throw new Error('login')}return r.json()}
+async function cvPost(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});return r.json().catch(()=>({ok:false,erro:'resposta inválida'}))}
+function cvAviso(t){$('#cvW').hidden=true;$('#cvCon').innerHTML=`<div class="card cv-con"><h2>WhatsApp comercial</h2><p class="muted">${esc(t)}</p></div>`}
+async function cvEstado(){
+  if(!D.whatsLigado){$('#cvSt').textContent='WhatsApp não ligado';cvAviso('O WhatsApp ainda não foi ligado ao portal. Falta configurar a conexão no servidor.');return}
+  let j;try{j=await cvGet('/aura/whatsapp/estado')}catch(e){cvAviso('Não consegui falar com a conexão do WhatsApp agora. Tento de novo em alguns segundos.');return}
+  if(!j.ok){cvAviso(j.erro||'Não consegui ver o estado do WhatsApp.');return}
+  const era=CV.est&&CV.est.estado;CV.est=j;const on=j.estado==='open';
+  $('#cvSt').className='cv-st'+(on?'':' off');$('#cvSt').innerHTML=on?`<span class="dot"></span>Conectado${j.numero?' · '+esc(j.numero):''}`:'<span class="dot off"></span>WhatsApp desconectado';
+  if($('#cvDesl')){$('#cvDesl').hidden=!on}
+  if(on){$('#cvCon').innerHTML='';$('#cvW').hidden=false;if(era!=='open')cvLista()}else{$('#cvW').hidden=true;cvTelaConexao()}
+}
+function cvTelaConexao(){
+  if(!D.ehAdmin){$('#cvCon').innerHTML='<div class="card cv-con"><h2>WhatsApp desconectado</h2><p class="muted">O número comercial não está ligado à Central agora. Peça ao administrador para conectar.</p></div>';return}
+  if($('#cvQrBox'))return;
+  $('#cvCon').innerHTML=`<div class="card cv-con"><h2>Conectar o WhatsApp comercial</h2><ol class="muted"><li>No celular do número comercial, abra o WhatsApp.</li><li>Toque em <b>Mais opções ⋮</b> (no iPhone, <b>Configurações</b>) › <b>Dispositivos conectados</b> › <b>Conectar dispositivo</b>.</li><li>Aponte a câmera para o QR Code que vai aparecer aqui.</li></ol><p class="muted" style="font-size:12.5px">A Netsapp continua funcionando: a Central entra como mais um aparelho conectado, igual ao WhatsApp Web.</p><div id="cvQrBox" class="cv-qr"><button class="btn" id="cvQrB" type="button">Gerar QR Code</button></div></div>`;
+  $('#cvQrB').onclick=cvQr;
+}
+async function cvQr(){
+  const box=$('#cvQrBox');box.innerHTML='<p class="muted">Gerando o QR Code…</p>';
+  const j=await cvPost('/aura/whatsapp/conectar').catch(()=>({ok:false,erro:'falha de rede'}));
+  if(!j.ok){box.innerHTML=`<p class="cv-err">${esc(j.erro||'Não consegui gerar o QR Code.')}</p><button class="btn" id="cvQrB" type="button">Tentar de novo</button>`;$('#cvQrB').onclick=cvQr;return}
+  if(!j.qr){cvEstado();return}
+  box.innerHTML=`<img src="${esc(j.qr)}" alt="QR Code para conectar o WhatsApp comercial"><p class="muted" style="font-size:12.5px">O código vale por uns 40 segundos. Se expirar, gere outro. Assim que o celular ler, esta tela muda sozinha.</p><button class="btn ghost" id="cvQrB" type="button">Gerar outro</button>`;$('#cvQrB').onclick=cvQr;
+}
+async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=j.conversas||[];idxTel();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
+function cvDesenhaLista(){
+  const q=($('#cvQ').value||'').toLowerCase().trim();
+  const it=CV.lista.map(c=>({c,l:leadDe(c)})).filter(({c,l})=>(inst==='todas'||(l&&daInst(l)))&&(!q||[c.nome,c.numero,l&&l.nome,l&&l.curso_interesse].join(' ').toLowerCase().includes(q)));
+  $('#cvL').innerHTML=it.length?it.map(({c,l})=>{const cor=l?INST[instDe(l)][1]:'#8C82B3';const nome=(l&&l.nome)||c.nome||c.numero||'Contato';
+    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b><small>${c.deMim?'Comercial: ':''}${esc(c.ultima)}</small>${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:'<i>Não está no funil</i>'}</span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
+    :`<div class="empty">${q?'Nenhuma conversa com essa busca.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
+  $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
+}
+async function cvAbre(jid){CV.jid=jid;CV.msgs=[];$('#cvW').classList.add('aberta');cvDesenhaLista();$('#cvM').innerHTML='<div class="empty">Carregando…</div>';cvLado();await cvMsgs(true)}
+function cvFecha(){CV.jid='';$('#cvW').classList.remove('aberta');cvDesenhaLista()}
+function cvDesenhaMsgs(rolar){
+  const box=$('#cvM'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<80;let dia='';
+  box.innerHTML=CV.msgs.length?CV.msgs.map(m=>{const d=m.em?new Date(m.em):null;const ds=d?d.toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'';
+    const sep=ds&&ds!==dia?(dia=ds,`<div class="cv-dia">${esc(ds)}</div>`):'';
+    return sep+`<div class="msg ${m.deMim?'a':'l'}">${esc(m.texto)}<small style="display:block;opacity:.75;font-size:10.5px;margin-top:3px">${m.deMim?'Comercial':esc(m.nome||'Lead')}${d?' · '+hhmm(d):''}</small></div>`}).join('')
+    :'<div class="empty">Nenhuma mensagem guardada desta conversa ainda. As novas aparecem aqui.</div>';
+  if(rolar||noFim)box.scrollTop=box.scrollHeight;
+}
+async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid;
+  try{const j=await cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(jid));if(!j.ok||jid!==CV.jid)return;
+    const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(j.mensagens)===ids(CV.msgs))return;CV.msgs=j.mensagens;cvDesenhaMsgs(rolar)}catch(e){}}
+function cvLado(){
+  const c=CV.lista.find(x=>x.jid===CV.jid)||{};const l=leadDe(c);
+  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()">◀</button><div><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div>`;
+  if(l){const ic=INST[instDe(l)];
+    $('#cvP').innerHTML=`<div class="card cv-lead" style="--ic:${ic[1]}"><div>${tag(l)} <span class="pill" style="color:${ic[1]}">${esc(ic[0])}</span></div><h3>${esc(l.nome||l.numero)}</h3>
+      <p><span class="pill" style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||etapaDe(l))}</span> <span class="muted" style="font-size:12px">há ${tempo(minDesde(l))} nesta etapa</span></p>
+      <p class="muted" style="font-size:12.5px">${esc(l.curso_interesse||'Curso não informado')} · ${esc(l.cidade||'cidade não informada')}</p>
+      ${l.resumo?`<p style="font-size:12.5px">${esc(l.resumo)}</p>`:''}<button type="button" class="btn" onclick="abrir('${esc(l.numero)}')">Abrir ficha e mover etapa</button></div>`;
+  }else{
+    $('#cvP').innerHTML=`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
+  }
+  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvErr').textContent='';
+  $('#cvTx').placeholder=pode?'Escreva a mensagem (Enter envia, Shift+Enter pula linha)':'Este contato esconde o número; responda pelo celular.';
+}
+function cvNovoLead(){const c=CV.lista.find(x=>x.jid===CV.jid);const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
+  const n=String(c.numero||'');document.getElementById('cxT').value=n.startsWith('55')?n.slice(2):n;if(c.nome)document.getElementById('cxN').value=c.nome}
+async function cvEnvia(ev){ev.preventDefault();const c=CV.lista.find(x=>x.jid===CV.jid);const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero||!t)return;
+  $('#cvE').disabled=true;$('#cvErr').textContent='';
+  const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
+  $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar.';return}
+  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
+}
+$('#cvF').onsubmit=cvEnvia;
+$('#cvTx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cvF').requestSubmit()}};
+$('#cvQ').oninput=cvDesenhaLista;
+if($('#cvDesl'))$('#cvDesl').onclick=async()=>{const b=$('#cvDesl');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Clique de novo para desconectar';setTimeout(()=>{b.dataset.ok='';b.textContent='Desconectar o número'},5000);return}
+  b.disabled=true;const j=await cvPost('/aura/whatsapp/desconectar');b.disabled=false;b.dataset.ok='';b.textContent='Desconectar o número';if(!j.ok)$('#cvSt').textContent=j.erro||'Não consegui desconectar.';cvEstado()};
+// Enquanto a aba Conversas está aberta: conversas e mensagens a cada 5 s, estado da conexão a cada 30 s.
+setInterval(()=>{if(!visC()||document.hidden)return;CV.tique++;
+  if(!CV.est||CV.est.estado!=='open'||CV.tique%6===0){cvEstado();return}
+  cvLista();cvMsgs(false)},5000);
+{const r0=render;render=function(){r0();if(visC())cvDesenhaLista()}}
 // mantendo a aba, a visão e a rolagem. Espera enquanto alguém está mexendo (ficha ou janela aberta,
 // digitando, arrastando um card ou interagiu há menos de 15 s).
 let mexeuEm=0;
