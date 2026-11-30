@@ -125,6 +125,7 @@ td .nv{margin-bottom:6px}
 .msg.l{background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
+body[data-vis="c"] .cx-fab{display:none!important}.cv-atalhos{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.cv-atalhos .btn{padding:8px 12px;font-size:12.5px}
 .cv-abas{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cv-abas button{border:0;background:none;color:var(--muted);padding:9px 6px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;border-bottom:2px solid transparent}.cv-abas button.on{color:var(--ink);background:var(--glass2);border-bottom-color:var(--v2)}.cv-abas b{font-weight:600;opacity:.7}
 .cv-aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--glass2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}.cv-aviso[hidden]{display:none}
 .cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
@@ -166,12 +167,18 @@ td .nv{margin-bottom:6px}
 .cv-modal .pe{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .cv-modal input{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:14px}
 .cv-sug{display:flex;flex-direction:column;gap:4px}.cv-sug:empty{display:none}.cv-sug button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.cv-sug small{color:var(--muted2);font-weight:500}
-.cv-nova{flex:none;margin:12px 12px 0}
+.cv-nova{flex:none;margin:0;padding:9px 12px;white-space:nowrap}
+.cv-topl{display:flex;gap:8px;padding:12px 12px 10px}.cv-topl input{flex:1;min-width:0;margin:0!important}
+.cv-fil{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.cv-fil::-webkit-scrollbar{display:none}.cv-fil button{flex:none}
+/* Aba Conversas usa a largura toda e a altura que sobra na tela (calculada no script, --cvH). */
+@media(min-width:1600px){main{max-width:1640px}}
+body[data-vis="k"] main,body[data-vis="c"] main{max-width:none;padding-left:clamp(12px,2vw,28px);padding-right:clamp(12px,2vw,28px)}
+.cv-w{grid-template-columns:clamp(280px,24vw,400px) minmax(0,1fr) clamp(260px,22vw,360px)!important;height:var(--cvH,calc(100dvh - 230px))!important}
 .cv-zoom{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}.cv-zoom.on{display:flex}.cv-zoom img{max-width:100%;max-height:100%;border-radius:8px}
-@media(max-width:1100px){.cv-w{grid-template-columns:300px minmax(0,1fr);position:relative}.cv-lado{display:none}.cv-info{display:inline-flex}
+@media(max-width:1100px){.cv-w{grid-template-columns:clamp(260px,34vw,320px) minmax(0,1fr)!important;position:relative}.cv-lado{display:none}.cv-info{display:inline-flex}
   .cv-w.lado .cv-lado{display:block;position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);z-index:6;background:var(--bg2);box-shadow:-12px 0 30px rgba(0,0,0,.45)}.cv-w.lado .cv-lado-x{display:inline-block;margin-bottom:10px}}
-@media(max-width:700px){.cv-w{grid-template-columns:1fr;height:72dvh;min-height:420px}.cv-chat{display:none}.cv-volta{display:inline-block}
-  .cv-w.aberta{position:fixed;left:0;right:0;top:var(--vvt,0px);bottom:auto;z-index:60;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
+@media(max-width:700px){.cv-w{grid-template-columns:1fr!important;height:var(--cvH,72dvh)!important;min-height:420px}.cv-chat{display:none}.cv-volta{display:inline-block}
+  .cv-w.aberta{position:fixed;left:0;right:0;top:var(--vvt,0px);bottom:auto;z-index:60;height:var(--vvh,100dvh)!important;min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
   .cv-topo{padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;gap:6px}.cv-topo .cv-sel{order:5;width:100%;margin-left:0!important}.cv-acoes{order:6;width:100%;margin-left:0;flex-wrap:nowrap}.cv-acoes .btn{flex:1;padding:8px 6px;white-space:nowrap}.cv-msgs{padding:10px}.msg{max-width:92%}
   .cv-form textarea{font-size:16px}body.cv-aberta .cx-fab{display:none}}
 .btn.ghost{background:var(--glass2);border:1px solid var(--line);font-weight:600}
@@ -214,10 +221,10 @@ $('#app').innerHTML=`
   <section class="kpis" id="kpis"></section>
   <section id="kanban" style="display:none"><div class="kb-nav" id="kbn"><button type="button" id="kbe" title="Rolar para a esquerda">◀</button><div class="kb-top" id="kbt"><div id="kbtw"></div></div><button type="button" id="kbd" title="Rolar para a direita">▶</button></div><div class="kb" id="kb"></div><p class="muted" style="margin:6px 2px">${D.podeMover?'Arraste o card ou clique nele e use "Mover para".':'Seu acesso é só de consulta: clique no card para ver os detalhes.'} Matriculado é sempre confirmado por uma pessoa.</p></section>
   <section id="conversas" style="display:none">
-    <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span><span class="cv-aviso" id="cvAviso" role="status" hidden></span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
+    <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span><span class="cv-atalhos">${D.podeEnsinar?'<button type="button" class="btn ghost" onclick="document.getElementById(\'cxBi\')&&document.getElementById(\'cxBi\').click()">Ensinar a Aurora</button>':''}${D.podeLead?'<button type="button" class="btn ghost" onclick="document.getElementById(\'cxBl\')&&document.getElementById(\'cxBl\').click()">＋ Adicionar lead</button>':''}</span><span class="cv-aviso" id="cvAviso" role="status" hidden></span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
     <div id="cvCon"></div>
     <div class="cv-w" id="cvW" hidden>
-      <aside class="cv-lista">${D.podeWhats?'<button type="button" class="btn cv-nova" id="cvNova">＋ Nova conversa</button>':''}<input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div class="cv-abas" id="cvAbas" role="tablist"><button type="button" data-a="abertas" class="on">Abertas <b></b></button><button type="button" data-a="finalizadas">Finalizadas <b></b></button></div><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
+      <aside class="cv-lista"><div class="cv-topl"><input id="cvQ" placeholder="Buscar conversa ou lead" autocomplete="off">${D.podeWhats?'<button type="button" class="btn cv-nova" id="cvNova" title="Começar uma conversa nova">＋ Nova</button>':''}</div><div class="cv-abas" id="cvAbas" role="tablist"><button type="button" data-a="abertas" class="on">Abertas <b></b></button><button type="button" data-a="finalizadas">Finalizadas <b></b></button></div><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
       <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
         <form class="cv-form" id="cvF" hidden><div class="cv-arq" id="cvArq" hidden></div><button type="button" class="cv-ic" id="cvClip" title="Enviar foto, vídeo ou documento" aria-label="Anexar arquivo">📎</button><button type="button" class="cv-ic" id="cvEmoB" title="Emojis" aria-label="Escolher emoji" aria-expanded="false">😊</button><div class="cv-emo" id="cvEmo" hidden></div><input type="file" id="cvFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,audio/*"><textarea id="cvTx" rows="1"></textarea><button type="button" class="cv-ic" id="cvMic" title="Gravar áudio" aria-label="Gravar áudio">🎤</button><button class="btn" id="cvE" type="submit">Enviar</button>
           <div class="cv-rec" id="cvRec" hidden><span class="cv-recdot"></span><b id="cvRecT" class="mono">0:00</b><span class="muted">Gravando áudio…</span><span style="flex:1"></span><button type="button" class="btn ghost" id="cvRecX">Cancelar</button><button type="button" class="btn" id="cvRecOk">Enviar áudio</button></div><p class="cv-err" id="cvErr"></p></form></div>
@@ -649,7 +656,7 @@ async function cvEstado(){
   const era=CV.est&&CV.est.estado;CV.est=j;const on=j.estado==='open';
   $('#cvSt').className='cv-st'+(on?'':' off');$('#cvSt').innerHTML=on?`<span class="dot"></span>Conectado${j.numero?' · '+esc(j.numero):''}`:'<span class="dot off"></span>WhatsApp desconectado';
   if($('#cvDesl')){$('#cvDesl').hidden=!on}
-  if(on){$('#cvCon').innerHTML='';$('#cvW').hidden=false;if(era!=='open')cvLista()}else{$('#cvW').hidden=true;cvTelaConexao()}
+  if(on){$('#cvCon').innerHTML='';$('#cvW').hidden=false;requestAnimationFrame(cvAltura);if(era!=='open')cvLista()}else{$('#cvW').hidden=true;cvTelaConexao()}
 }
 function cvTelaConexao(){
   if(!D.ehAdmin){$('#cvCon').innerHTML='<div class="card cv-con"><h2>WhatsApp desconectado</h2><p class="muted">O número comercial não está ligado à Central agora. Peça ao administrador para conectar.</p></div>';return}
@@ -690,7 +697,14 @@ function comQuem(l){
 const espera=c=>!c.deMim&&c.em?Math.max(0,Math.round((Date.now()-new Date(c.em).getTime())/6e4)):null;
 const selo=(t,c)=>`<span class="cv-who" style="--w:${c}">${esc(t)}</span>`;
 const seloEspera=m=>m===null||m<2?'':`<span class="cv-who" style="--w:${m>=30?'#FF7A96':'#FFB547'}">⏳ ${tempo(m)}</span>`;
-async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=j.conversas||[];idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
+// A mesma pessoa pode aparecer em 2 conversas (uma com o número e outra com o número escondido).
+// Junta numa só: fica a mais recente e a conversa mostra as mensagens das duas.
+function agrupa(lista){const m=new Map(),out=[];for(const c of lista){const k=c.numero?chaveTel(c.numero):c.jid,g=m.get(k);
+  if(!g){const n={...c,jids:[c.jid]};m.set(k,n);out.push(n);continue}
+  g.jids.push(c.jid);const nl=(g.naoLidas||0)+(c.naoLidas||0),nome=(g.nome&&!/^\d+$/.test(g.nome))?g.nome:c.nome;
+  if(String(c.em||'')>String(g.em||''))Object.assign(g,c,{jids:g.jids});g.naoLidas=nl;g.nome=nome||g.nome}return out}
+const cvAtual=()=>CV.lista.find(x=>(x.jids||[x.jid]).includes(CV.jid));
+async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=agrupa(j.conversas||[]);idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
 function cvDesenhaLista(){
   const q=($('#cvQ').value||'').toLowerCase().trim(),f=CV.f||'';
   const aba=CV.aba||'abertas';
@@ -703,7 +717,7 @@ function cvDesenhaLista(){
   const it=base.filter(passa[f]||passa['']);
   $('#cvL').innerHTML=it.length?it.map(({c,l})=>{const cor=l?INST[instDe(l)][1]:'#8C82B3';const nome=(l&&l.nome)||c.nome||c.numero||'Contato';
     const au=autorDe(c.numero,{deMim:c.deMim,texto:c.ultima,nome:''}),w=comQuem(l);
-    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}${c.finalizada?`<i>✓ ${c.finalizadaAuto?'parada há mais de 7 dias':'finalizada'+(c.finalizadaPor?' por '+esc(c.finalizadaPor):'')}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
+    return `<button type="button" class="cv-it ${(c.jids||[c.jid]).includes(CV.jid)?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}${c.finalizada?`<i>✓ ${c.finalizadaAuto?'parada há mais de 7 dias':'finalizada'+(c.finalizadaPor?' por '+esc(c.finalizadaPor):'')}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
     :`<div class="empty">${q?'Nenhuma conversa com essa busca.':f?'Nenhuma conversa neste filtro.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
   $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
 }
@@ -719,7 +733,7 @@ function midiaHtml(m){const md=m.midia;if(!md)return '';
   return `<a class="cv-doc" href="${u}" target="_blank" rel="noopener">📄 ${esc(md.nome||'Documento')}</a>`}
 function cvDesenhaMsgs(rolar){
   const box=$('#cvM'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<80;let dia='';
-  const c=CV.lista.find(x=>x.jid===CV.jid)||{};
+  const c=cvAtual()||{};
   // Mensagens e transferências (orientações) na mesma linha do tempo.
   const itens=CV.msgs.map(m=>({k:'m',em:m.em,m})).concat((CV.notas||[]).map(n=>({k:'n',em:n.em,n}))).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||'')));
   box.innerHTML=itens.length?itens.map(it=>{const d=it.em?new Date(it.em):null;const ds=d?d.toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'';
@@ -730,15 +744,16 @@ function cvDesenhaMsgs(rolar){
     :'<div class="empty">Nenhuma mensagem guardada desta conversa ainda. As novas aparecem aqui.</div>';
   if(rolar||noFim)box.scrollTop=box.scrollHeight;
 }
-async function cvNotas(){const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;const jid=CV.jid;
+async function cvNotas(){const c=cvAtual(),l=leadDe(c);if(!l)return;const jid=CV.jid;
   try{const j=await cvGet('/aura/whatsapp/notas?numero='+encodeURIComponent(l.numero));if(!j.ok||jid!==CV.jid)return;CV.notas=j.notas||[];cvDesenhaMsgs(false);cvLado()}catch(e){}}
 $('#cvM').addEventListener('click',e=>{const i=e.target.closest('img[data-zoom]');if(!i)return;$('#cvZoom img').src=i.src;$('#cvZoom').classList.add('on')});
 $('#cvZoom').onclick=()=>$('#cvZoom').classList.remove('on');
-async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid;
-  try{const j=await cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(jid));if(!j.ok||jid!==CV.jid)return;
-    const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(j.mensagens)===ids(CV.msgs))return;CV.msgs=j.mensagens;cvDesenhaMsgs(rolar)}catch(e){}}
+async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid,c=cvAtual(),jids=c&&c.jids?c.jids:[jid];
+  try{const rs=await Promise.all(jids.map(x=>cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(x))));if(jid!==CV.jid||!rs.some(j=>j.ok))return;
+    const visto=new Set(),todas=rs.flatMap(j=>j.ok?j.mensagens:[]).filter(m=>!visto.has(m.id)&&visto.add(m.id)).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||'')));
+    const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(todas)===ids(CV.msgs))return;CV.msgs=todas;cvDesenhaMsgs(rolar)}catch(e){}}
 function cvLado(){
-  const c=CV.lista.find(x=>x.jid===CV.jid)||{};const l=leadDe(c);
+  const c=cvAtual()||{};const l=leadDe(c);
   const w=comQuem(l);
   const podeFin=(D.podeWhats||D.podeMover)&&!!c.jid;
   const btFin=!podeFin?'':c.finalizada?'<button type="button" class="btn ghost" onclick="cvFinaliza(\'reabrir\')">↺ Reabrir</button>':'<button type="button" class="btn" onclick="cvFinaliza(\'finalizar\')" title="Tira a conversa da lista de abertas. Ela volta sozinha se o lead mandar mensagem.">✓ Finalizar</button>';
@@ -759,13 +774,13 @@ function cvLado(){
   const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode;if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
   $('#cvTx').placeholder=pode?'Escreva a mensagem':'Este contato esconde o número; responda pelo celular.';
 }
-function cvNovoLead(){const c=CV.lista.find(x=>x.jid===CV.jid);const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
+function cvNovoLead(){const c=cvAtual();const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
   const n=String(c.numero||'');document.getElementById('cxT').value=n.startsWith('55')?n.slice(2):n;if(c.nome)document.getElementById('cxN').value=c.nome}
 const meuNome=()=>String(D.usuario||'').trim().split(/\s+/)[0]||'Equipe';
 const tamanho=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 function cvLimpaArq(){CV.arq=null;if($('#cvFile'))$('#cvFile').value='';if($('#cvArq')){$('#cvArq').hidden=true;$('#cvArq').innerHTML=''}}
 // Envia um arquivo (foto, vídeo, documento ou o áudio gravado). A legenda é o texto da caixa.
-async function cvEnviaArquivo(arquivo,legenda){const c=CV.lista.find(x=>x.jid===CV.jid);if(!c||!c.numero)return false;
+async function cvEnviaArquivo(arquivo,legenda){const c=cvAtual();if(!c||!c.numero)return false;
   if(arquivo.size>16*1048576){$('#cvErr').textContent='O arquivo passa de 16 MB, o limite do WhatsApp.';return false}
   const fd=new FormData();fd.append('numero',c.numero);fd.append('legenda',legenda||'');fd.append('arquivo',arquivo,arquivo.name||'arquivo');
   $('#cvE').disabled=true;$('#cvErr').textContent='Enviando…';
@@ -774,7 +789,7 @@ async function cvEnviaArquivo(arquivo,legenda){const c=CV.lista.find(x=>x.jid===
   $('#cvErr').textContent='';const audio=/^audio\//.test(arquivo.type);
   CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'',em:new Date().toISOString(),nome:'',midia:{tipo:audio?'audio':'documento',nome:arquivo.name,legenda:audio?'':'*'+meuNome()+':*'+(legenda?'\n'+legenda:'')}});
   cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),2500);return true}
-async function cvEnvia(ev){ev.preventDefault();const c=CV.lista.find(x=>x.jid===CV.jid);const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero)return;
+async function cvEnvia(ev){ev.preventDefault();const c=cvAtual();const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero)return;
   if(CV.arq){if(await cvEnviaArquivo(CV.arq,t)){tx.value='';cvLimpaArq()}return}
   if(!t)return;
   $('#cvE').disabled=true;$('#cvErr').textContent='';
@@ -816,13 +831,16 @@ if(window.visualViewport){const vv=visualViewport,raiz=document.documentElement.
   const ajusta=()=>{raiz.setProperty('--vvh',vv.height+'px');raiz.setProperty('--vvt',vv.offsetTop+'px');if(document.activeElement===$('#cvTx')){const m=$('#cvM');m.scrollTop=m.scrollHeight}};
   vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);ajusta()}
 // Finalizar (sai da lista de abertas, como fechar o ticket na Netsapp) ou reabrir a conversa.
-function cvFinaliza(acao){const c=CV.lista.find(x=>x.jid===CV.jid);if(!c)return;
-  cvPost('/aura/whatsapp/atendimento',{jid:c.jid,acao}).then(j=>{if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui '+(acao==='finalizar'?'finalizar':'reabrir')+'.';return}
+function cvFinaliza(acao){const c=cvAtual();if(!c)return;
+  Promise.all((c.jids||[c.jid]).map(jid=>cvPost('/aura/whatsapp/atendimento',{jid,acao}))).then(rs=>rs.find(x=>!x.ok)||rs[0]).then(j=>{if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui '+(acao==='finalizar'?'finalizar':'reabrir')+'.';return}
     c.finalizada=acao==='finalizar';c.finalizadaPor=c.finalizada?(D.usuario||''):'';c.finalizadaAuto=false;
     if(c.finalizada){cvFecha();cvAvisa('Conversa finalizada. Ela volta para Abertas se o lead mandar mensagem.')}else{cvLado();cvAvisa('Conversa reaberta.')}
     cvDesenhaLista()}).catch(()=>{$('#cvErr').textContent='Falha de rede. Tente de novo.'})}
 function cvAvisa(t){const a=$('#cvAviso');a.textContent=t;a.hidden=false;clearTimeout(a._t);a._t=setTimeout(()=>{a.hidden=true},4000)}
 document.querySelectorAll('#cvAbas button').forEach(b=>b.onclick=()=>{CV.aba=b.dataset.a;cvDesenhaLista()});
+function cvAltura(){const w=$('#cvW');if(!visC()||w.hidden)return;const top=w.getBoundingClientRect().top+scrollY;
+  w.style.setProperty('--cvH',Math.max(380,Math.round(innerHeight-top-14))+'px')}
+addEventListener('resize',cvAltura);if(window.ResizeObserver)new ResizeObserver(()=>cvAltura()).observe(document.documentElement);document.querySelectorAll('#vis button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(cvAltura)));
 // Nova conversa: escolher um lead (pelo nome) ou digitar o número, e mandar a primeira mensagem.
 const achaConversa=n=>CV.lista.find(c=>c.numero&&chaveTel(c.numero)===chaveTel(n));
 function cvNovaAbre(pre){$('#cvNvN').value=pre||'';$('#cvNvT').value='';$('#cvNvErr').textContent='';cvNvSug();$('#cvNv').classList.add('on');setTimeout(()=>(pre?$('#cvNvT'):$('#cvNvN')).focus(),30)}
@@ -849,7 +867,7 @@ if($('#cvNova'))$('#cvNova').onclick=()=>cvNovaAbre('');
 $('#cvNvN').oninput=cvNvSug;$('#cvNvX').onclick=()=>$('#cvNv').classList.remove('on');$('#cvNv').onclick=e=>{if(e.target.id==='cvNv')$('#cvNv').classList.remove('on')};$('#cvNvOk').onclick=cvNvEnvia;
 // Transferir com orientação: para a Thalia (etapa "Com a Thalia") ou de volta para a Aurora (com recado para ela).
 const TR={para:''};
-function cvTrAbre(){const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;TR.para='';
+function cvTrAbre(){const c=cvAtual(),l=leadDe(c);if(!l)return;TR.para='';
   $('#cvTrSub').textContent=(l.nome||l.numero)+' · hoje: '+(NOMES[etapaDe(l)]||etapaDe(l));$('#cvTrO').value='';$('#cvTrErr').textContent='';
   const ini=etapaDe(l)==='aguardando_thalia'?'valor_apresentado':etapaDe(l);
   $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
@@ -857,7 +875,7 @@ function cvTrAbre(){const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)r
 document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.onclick=()=>{TR.para=b.dataset.p;document.querySelectorAll('#cvTr .cv-esc button').forEach(x=>x.classList.toggle('on',x===b));$('#cvTrEw').hidden=TR.para!=='aurora';$('#cvTrO').focus()});
 $('#cvTrX').onclick=()=>$('#cvTr').classList.remove('on');
 $('#cvTr').onclick=e=>{if(e.target.id==='cvTr')$('#cvTr').classList.remove('on')};
-$('#cvTrOk').onclick=async()=>{const c=CV.lista.find(x=>x.jid===CV.jid),l=leadDe(c);if(!l)return;
+$('#cvTrOk').onclick=async()=>{const c=cvAtual(),l=leadDe(c);if(!l)return;
   if(!TR.para){$('#cvTrErr').textContent='Escolha para quem transferir.';return}
   const o=$('#cvTrO').value.trim();if(TR.para==='aurora'&&!o){$('#cvTrErr').textContent='Escreva a orientação para a Aurora.';return}
   const b=$('#cvTrOk');b.disabled=true;$('#cvTrErr').textContent='Transferindo…';
@@ -874,7 +892,7 @@ document.querySelectorAll('#cvFil button').forEach(b=>b.onclick=()=>{CV.f=b.data
 if($('#cvDesl'))$('#cvDesl').onclick=async()=>{const b=$('#cvDesl');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Clique de novo para desconectar';setTimeout(()=>{b.dataset.ok='';b.textContent='Desconectar o número'},5000);return}
   b.disabled=true;const j=await cvPost('/aura/whatsapp/desconectar');b.disabled=false;b.dataset.ok='';b.textContent='Desconectar o número';if(!j.ok)$('#cvSt').textContent=j.erro||'Não consegui desconectar.';cvEstado()};
 // Enquanto a aba Conversas está aberta: conversas e mensagens a cada 5 s, estado da conexão a cada 30 s.
-setInterval(()=>{if(!visC()||document.hidden)return;CV.tique++;
+setInterval(()=>{if(!visC()||document.hidden)return;CV.tique++;cvAltura();
   if(!CV.est||CV.est.estado!=='open'||CV.tique%6===0){cvEstado();return}
   cvLista();cvMsgs(false)},5000);
 {const r0=render;render=function(){r0();if(visC())cvDesenhaLista()}}
