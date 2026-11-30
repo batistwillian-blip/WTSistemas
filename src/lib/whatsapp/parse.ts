@@ -115,9 +115,12 @@ export function parseEnvio(body: unknown): { numero: string; texto: string } | n
   return { numero, texto };
 }
 
-/** No ambiente de teste, só os números liberados podem receber mensagem. */
+/**
+ * Quem pode receber mensagem pela Central. Com uma lista em WHATSAPP_LIBERADOS, só esses números
+ * (fase de teste, inclusive no oficial). Sem lista: o oficial envia para todos e o teste para ninguém.
+ */
 export function envioLiberado(numero: string, modoTeste: boolean, liberados: string): boolean {
-  if (!modoTeste) return true;
   const ok = new Set(liberados.split(/[,;\s]+/).map(chaveTelefone).filter(Boolean));
-  return ok.has(chaveTelefone(numero));
+  if (ok.size) return ok.has(chaveTelefone(numero));
+  return !modoTeste;
 }

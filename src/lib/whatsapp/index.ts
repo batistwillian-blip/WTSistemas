@@ -5,8 +5,8 @@ import { parseConversas, parseMensagens, type Conversa, type Mensagem } from "./
 const BASE = (process.env.EVOLUTION_URL || "").replace(/\/+$/, "");
 const CHAVE = process.env.EVOLUTION_CHAVE || "";
 const INSTANCIA = process.env.EVOLUTION_INSTANCIA || "comercial";
-/** Números (separados por vírgula) que podem receber mensagem quando o portal está em modo de teste. */
-export const WHATS_TESTE_NUMEROS = process.env.WHATSAPP_TESTE_NUMEROS || "";
+/** Números (separados por vírgula) liberados para receber mensagem pela Central; vazio = regra padrão (ver envioLiberado). */
+export const WHATS_LIBERADOS = process.env.WHATSAPP_LIBERADOS || "";
 
 export function whatsConfigurado() {
   return Boolean(BASE && CHAVE);

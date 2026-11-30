@@ -1,7 +1,7 @@
 import { logChange } from "@/lib/audit";
 import { AURA_MODO_TESTE } from "@/lib/aura";
 import { sameOrigin } from "@/lib/same-origin";
-import { enviarWhats, WHATS_TESTE_NUMEROS } from "@/lib/whatsapp";
+import { enviarWhats, WHATS_LIBERADOS } from "@/lib/whatsapp";
 import { envioLiberado, parseEnvio } from "@/lib/whatsapp/parse";
 import { falha, guarda, json } from "../guarda";
 
@@ -13,9 +13,9 @@ export async function POST(req: Request) {
   if ("erro" in g) return g.erro;
   const m = parseEnvio(await req.json().catch(() => null));
   if (!m) return json({ ok: false, erro: "mensagem vazia ou número inválido" }, 400);
-  // Na versão de teste o número comercial é o de verdade: só responde a quem foi liberado.
-  if (!envioLiberado(m.numero, AURA_MODO_TESTE, WHATS_TESTE_NUMEROS))
-    return json({ ok: false, erro: "Na versão de teste só dá para responder aos números liberados (WHATSAPP_TESTE_NUMEROS)." }, 403);
+  // O número comercial é o de verdade: enquanto houver lista de liberados, só responde a eles.
+  if (!envioLiberado(m.numero, AURA_MODO_TESTE, WHATS_LIBERADOS))
+    return json({ ok: false, erro: "Por enquanto a Central só responde aos números liberados para teste (WHATSAPP_LIBERADOS)." }, 403);
   try {
     await enviarWhats(m.numero, m.texto);
   } catch (e) {

@@ -48,10 +48,12 @@ describe("envio", () => {
     expect(parseEnvio({ numero: "123", texto: "oi" })).toBeNull();
     expect(parseEnvio({ numero: "5547999998888", texto: "  " })).toBeNull();
   });
-  it("no teste só libera os números da lista (com ou sem o 9)", () => {
+  it("com lista, só libera os números dela (com ou sem o 9), também no oficial", () => {
     expect(envioLiberado("554799998888", true, "5547999998888")).toBe(true);
     expect(envioLiberado("554711112222", true, "5547999998888")).toBe(false);
     expect(envioLiberado("554711112222", true, "")).toBe(false);
     expect(envioLiberado("554711112222", false, "")).toBe(true);
+    expect(envioLiberado("554711112222", false, "5547999998888")).toBe(false);
+    expect(envioLiberado("5547999998888", false, "5547999998888")).toBe(true);
   });
 });
