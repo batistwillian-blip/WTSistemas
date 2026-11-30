@@ -6,6 +6,7 @@ import {
   midiaDaMensagem,
   mimeSeguro,
   numeroDoJid,
+  parseContatos,
   parseConversas,
   parseEnvio,
   parseMensagens,
@@ -109,5 +110,18 @@ describe("assinatura do atendente", () => {
     expect(t).toBe("*Thalia:*\nOi, tudo bem?");
     expect(tiraAssinatura(t)).toEqual({ autor: "Thalia", texto: "Oi, tudo bem?" });
     expect(tiraAssinatura("sem assinatura")).toEqual({ autor: "", texto: "sem assinatura" });
+  });
+});
+
+describe("nomes e número escondido", () => {
+  it("usa o nome da agenda e ignora 'nome' que é só o identificador", () => {
+    const ag = parseContatos([{ remoteJid: "242296939372682@lid", pushName: "Silvana" }]);
+    const [c] = parseConversas([{ remoteJid: "242296939372682@lid", pushName: "242296939372682" }], ag);
+    expect(c.nome).toBe("Silvana");
+    expect(c.numero).toBe("");
+  });
+  it("lê a assinatura da Aurora e da Netsapp sem dois-pontos", () => {
+    expect(tiraAssinatura("*Aurora*\nOi, Maria")).toEqual({ autor: "Aurora", texto: "Oi, Maria" });
+    expect(tiraAssinatura("Oi *tudo* bem")).toEqual({ autor: "", texto: "Oi *tudo* bem" });
   });
 });

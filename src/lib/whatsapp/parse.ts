@@ -87,20 +87,49 @@ export function parseMensagem(raw: unknown): Mensagem | null {
 function numeroDaConversa(c: Obj): string {
   const last = obj(c.lastMessage);
   const key = obj(last.key);
-  return numeroDoJid(c.remoteJid) || numeroDoJid(c.remoteJidAlt) || numeroDoJid(key.remoteJidAlt) || numeroDoJid(key.senderPn) || "";
+  const candidatos = [c.remoteJid, c.remoteJidAlt, c.jidAlt, c.pnJid, key.remoteJidAlt, key.senderPn, key.participantPn, last.senderPn, last.remoteJidAlt];
+  for (const v of candidatos) {
+    const n = numeroDoJid(v);
+    if (n) return n;
+  }
+  return "";
 }
 
-export function parseConversa(raw: unknown): Conversa | null {
+/** Agenda do WhatsApp: nome (pushName) e, quando houver, o número de cada jid. */
+export type Contato = { nome: string; numero: string };
+export function parseContatos(raw: unknown): Map<string, Contato> {
+  const mapa = new Map<string, Contato>();
+  for (const x of Array.isArray(raw) ? raw : []) {
+    const c = obj(x);
+    const jid = str(c.remoteJid) || str(c.id);
+    if (!jid) continue;
+    const numero = numeroDoJid(jid) || numeroDoJid(c.remoteJidAlt) || numeroDoJid(c.jidAlt) || numeroDoJid(c.pnJid);
+    mapa.set(jid, { nome: nomeValido(str(c.pushName) || str(c.name), jid), numero });
+  }
+  return mapa;
+}
+
+/** Descarta "nomes" que são só o número ou o identificador escondido. */
+function nomeValido(nome: string, jid: string): string {
+  const n = nome.trim();
+  if (!n) return "";
+  const dig = n.replace(/\D/g, "");
+  if (dig.length >= 8 && dig.length >= n.replace(/\s/g, "").length - 2 && jid.includes(dig.slice(-8))) return "";
+  return n;
+}
+
+export function parseConversa(raw: unknown, contatos?: Map<string, Contato>): Conversa | null {
   const c = obj(raw);
   const jid = str(c.remoteJid) || str(c.id);
   if (!jid || jid.endsWith("@g.us") || jid.endsWith("@broadcast") || jid.endsWith("@newsletter")) return null;
   const last = obj(c.lastMessage);
   const msg = parseMensagem(last);
-  const numero = numeroDaConversa(c);
+  const ag = contatos?.get(jid);
+  const numero = numeroDaConversa(c) || ag?.numero || "";
   return {
     jid,
     numero,
-    nome: str(c.pushName) || str(c.name) || (msg && !msg.deMim ? msg.nome : "") || numero,
+    nome: nomeValido(str(c.pushName) || str(c.name), jid) || ag?.nome || (msg && !msg.deMim ? nomeValido(msg.nome, jid) : "") || numero,
     foto: str(c.profilePicUrl),
     ultima: msg?.texto ?? "",
     deMim: msg?.deMim ?? false,
@@ -110,10 +139,10 @@ export function parseConversa(raw: unknown): Conversa | null {
 }
 
 /** Lista de conversas, mais recentes primeiro. */
-export function parseConversas(raw: unknown): Conversa[] {
+export function parseConversas(raw: unknown, contatos?: Map<string, Contato>): Conversa[] {
   const lista = Array.isArray(raw) ? raw : [];
   return lista
-    .map(parseConversa)
+    .map((c) => parseConversa(c, contatos))
     .filter((c): c is Conversa => c !== null)
     .sort((a, b) => String(b.em ?? "").localeCompare(String(a.em ?? "")));
 }
@@ -155,8 +184,9 @@ export function assinar(nome: string, texto: string): string {
 
 /** Separa a assinatura do atendente ("*Nome:*" na 1ª linha) do texto. */
 export function tiraAssinatura(texto: string): { autor: string; texto: string } {
-  const m = String(texto || "").match(/^\*([^*\n]{1,40}):\*(?:\n([\s\S]*))?$/);
-  return m ? { autor: m[1], texto: m[2] ?? "" } : { autor: "", texto: String(texto || "") };
+  // "*Thalia:*" (Central) ou "*Aurora*" / "*Thalia*" (como a Aurora e a Netsapp assinam).
+  const m = String(texto || "").match(/^\*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'-]{0,39}?):?\*(?:\n([\s\S]*))?$/);
+  return m ? { autor: m[1].trim(), texto: m[2] ?? "" } : { autor: "", texto: String(texto || "") };
 }
 
 /** Como mandar um arquivo pelo WhatsApp, pelo tipo dele. Áudio vai como mensagem de voz. */

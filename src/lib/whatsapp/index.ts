@@ -1,6 +1,6 @@
 // Ligação do portal com o WhatsApp comercial pela Evolution API (roda no nosso Easypanel).
 // A chave fica só no servidor; o navegador conversa com o portal, nunca direto com a Evolution.
-import { parseConversas, parseMensagens, type Conversa, type Mensagem } from "./parse";
+import { parseContatos, parseConversas, parseMensagens, type Contato, type Conversa, type Mensagem } from "./parse";
 
 const BASE = (process.env.EVOLUTION_URL || "").replace(/\/+$/, "");
 const CHAVE = process.env.EVOLUTION_CHAVE || "";
@@ -73,8 +73,42 @@ export async function desconectarWhats() {
   await evo(`/instance/logout/${inst}`, { method: "DELETE" });
 }
 
+// A agenda muda pouco: guarda por 2 minutos para não buscar a cada 5 s.
+let agenda: { em: number; mapa: Map<string, Contato> } | null = null;
+async function agendaWhats(): Promise<Map<string, Contato>> {
+  if (agenda && Date.now() - agenda.em < 120_000) return agenda.mapa;
+  try {
+    const mapa = parseContatos(await evo(`/chat/findContacts/${inst}`, { method: "POST", body: {} }));
+    agenda = { em: Date.now(), mapa };
+    return mapa;
+  } catch (e) {
+    console.error("WhatsApp: não consegui ler a agenda:", e);
+    return agenda?.mapa ?? new Map();
+  }
+}
+
 export async function conversasWhats(): Promise<Conversa[]> {
-  return parseConversas(await evo(`/chat/findChats/${inst}`, { method: "POST", body: {} }));
+  const [chats, contatos] = await Promise.all([evo(`/chat/findChats/${inst}`, { method: "POST", body: {} }), agendaWhats()]);
+  return parseConversas(chats, contatos);
+}
+
+/** Para o administrador entender como o WhatsApp manda as conversas com número escondido (@lid). */
+export async function diagnosticoWhats() {
+  const corta = (v: unknown): unknown => {
+    if (typeof v === "string") return v.length > 60 ? v.slice(0, 60) + "…" : v;
+    if (Array.isArray(v)) return v.slice(0, 3).map(corta);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !/base64|thumbnail|jpeg|mediaKey|fileSha|fileEnc/i.test(k)).map(([k, x]) => [k, corta(x)]));
+    return v;
+  };
+  const chats = (await evo<unknown[]>(`/chat/findChats/${inst}`, { method: "POST", body: {} })) || [];
+  const lid = chats.filter((c) => String((c as Record<string, unknown>)?.remoteJid || "").endsWith("@lid")).slice(0, 3);
+  const pn = chats.filter((c) => String((c as Record<string, unknown>)?.remoteJid || "").endsWith("@s.whatsapp.net")).slice(0, 2);
+  const jid = String((lid[0] as Record<string, unknown>)?.remoteJid || "");
+  const [contatos, msgs] = await Promise.all([
+    jid ? evo(`/chat/findContacts/${inst}`, { method: "POST", body: { where: { remoteJid: jid } } }).catch((e: Error) => e.message) : null,
+    jid ? evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 4 } }).catch((e: Error) => e.message) : null,
+  ]);
+  return { total: chats.length, comLid: chats.filter((c) => String((c as Record<string, unknown>)?.remoteJid || "").endsWith("@lid")).length, exemplosLid: corta(lid), exemplosNumero: corta(pn), contatoDoPrimeiroLid: corta(contatos), mensagensDoPrimeiroLid: corta(msgs) };
 }
 
 export async function mensagensWhats(jid: string): Promise<Mensagem[]> {
