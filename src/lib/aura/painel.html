@@ -127,6 +127,8 @@ td .nv{margin-bottom:6px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
 body[data-vis="c"] .cx-fab{display:none!important}.cv-atalhos{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.cv-atalhos .btn{padding:8px 12px;font-size:12.5px}
 .cv-trava{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--v) 14%,transparent);font-size:13px}.cv-trava[hidden]{display:none}.cv-trava span{flex:1;min-width:200px}
+.cv-aisug{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cv-sug-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cv-sug-h .btn{padding:6px 10px;font-size:12px}
+.cv-sug-dica{margin:0;font-size:12.5px;color:var(--warn)}.cv-sug-it{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--glass2);display:flex;flex-direction:column;gap:6px}.cv-sug-it b{font-size:11.5px;color:var(--v2);text-transform:uppercase;letter-spacing:.05em}.cv-sug-it p{margin:0;font-size:13px;white-space:pre-wrap}.cv-sug-it .btn{align-self:flex-start;padding:6px 10px;font-size:12px}.cv-ensina{font-size:12px;padding:7px 10px}
 .cv-abas{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cv-abas button{border:0;background:none;color:var(--muted);padding:9px 6px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;border-bottom:2px solid transparent}.cv-abas button.on{color:var(--ink);background:var(--glass2);border-bottom-color:var(--v2)}.cv-abas b{font-weight:600;opacity:.7}
 .cv-aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--glass2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}.cv-aviso[hidden]{display:none}
 .cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
@@ -752,7 +754,7 @@ $('#cvZoom').onclick=()=>$('#cvZoom').classList.remove('on');
 async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid,c=cvAtual(),jids=c&&c.jids?c.jids:[jid];
   try{const rs=await Promise.all(jids.map(x=>cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(x))));if(jid!==CV.jid||!rs.some(j=>j.ok))return;
     const visto=new Set(),todas=rs.flatMap(j=>j.ok?j.mensagens:[]).filter(m=>!visto.has(m.id)&&visto.add(m.id)).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||'')));
-    const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(todas)===ids(CV.msgs))return;CV.msgs=todas;cvDesenhaMsgs(rolar)}catch(e){}}
+    const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(todas)===ids(CV.msgs))return;CV.msgs=todas;cvDesenhaMsgs(rolar);cvSugereSePrecisa()}catch(e){}}
 function cvLado(){
   const c=cvAtual()||{};const l=leadDe(c);
   const w=comQuem(l);
@@ -768,7 +770,7 @@ function cvLado(){
       <p class="muted" style="font-size:12.5px">${esc(l.curso_interesse||'Curso não informado')} · ${esc(l.cidade||'cidade não informada')}</p>
       ${l.resumo?`<p style="font-size:12.5px">${esc(l.resumo)}</p>`:''}
       ${ult&&ult.orientacao?`<div class="cv-nota" style="margin:4px 0;max-width:none"><b>Última orientação · ${esc(ult.por)}</b>\n${esc(ult.orientacao)}<small>${fmt(ult.em)}</small></div>`:''}
-      ${D.podeMover?'<button type="button" class="btn" onclick="cvTrAbre()">↪ Transferir com orientação</button>':''}<button type="button" class="btn ghost" onclick="abrir('${esc(l.numero)}')">Abrir ficha completa</button></div>`;
+      ${D.podeMover?'<button type="button" class="btn" onclick="cvTrAbre()">↪ Transferir com orientação</button>':''}<button type="button" class="btn ghost" onclick="abrir('${esc(l.numero)}')">Abrir ficha completa</button></div>`+sugHtml(l);
   }else{
     $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
   }
@@ -798,7 +800,7 @@ async function cvEnvia(ev){ev.preventDefault();const c=cvAtual();const tx=$('#cv
   $('#cvE').disabled=true;$('#cvErr').textContent='';
   const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
   $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar.';return}
-  tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+meuNome()+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
+  cvGuardaResposta(t);tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+meuNome()+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
 }
 $('#cvClip').onclick=()=>$('#cvFile').click();
 $('#cvEmoB').onclick=()=>cvEmoTroca();
@@ -850,6 +852,35 @@ async function cvPuxar(){const c=cvAtual(),l=leadDe(c);if(!l)return;const b=$('#
   l.etapa='aguardando_thalia';l.status='thalia';l.repassado_em=l.etapa_em=new Date().toISOString();render();cvLado();cvNotas();$('#cvTx').focus();
   cvAvisa('Conversa com você. Enquanto a Netsapp estiver ligada, assuma também o ticket lá para a Aurora não responder junto.')}
 $('#cvPuxa').onclick=cvPuxar;
+// ---- Sugestões da Aurora: com a Thalia atendendo, a Aurora lê a conversa e sugere respostas (não envia nada) ----
+CV.sug={jid:'',para:'',carregando:false,dados:null,erro:''};
+const ultimaDoLead=()=>{for(let i=CV.msgs.length-1;i>=0;i--){if(!CV.msgs[i].deMim)return CV.msgs[i]}return null};
+function conversaParaAurora(){const c=cvAtual()||{};return CV.msgs.slice(-30).map(m=>{const corpo=m.midia?{...m,texto:m.midia.legenda||m.texto}:m,au=autorDe(c.numero,corpo);
+  const autor=au.tipo==='lead'?'lead':au.tipo==='aurora'?'aurora':(au.nome==='Equipe (celular)'?'equipe':'thalia');return {autor,nome:au.tipo==='lead'?'':au.nome,texto:au.texto||m.texto||''}}).filter(x=>x.texto)}
+function cvSugereSePrecisa(){const c=cvAtual(),l=leadDe(c);if(!D.podeWhats||!l||comQuem(l).k!=='thalia')return;
+  const u=ultimaDoLead(),ult=CV.msgs[CV.msgs.length-1];if(!u||!ult||ult.deMim)return;
+  if(CV.sug.jid===CV.jid&&(CV.sug.para===u.id||CV.sug.carregando))return;cvSugere(false)}
+async function cvSugere(forcar){const c=cvAtual(),l=leadDe(c);if(!l)return;const jid=CV.jid,u=ultimaDoLead();
+  CV.sug={jid,para:u?u.id:'',carregando:true,dados:forcar?null:(CV.sug.jid===jid?CV.sug.dados:null),erro:''};cvLado();
+  const j=await cvPost('/aura/whatsapp/sugestoes',{nome:l.nome||'',curso:l.curso_interesse||'',resumo:l.resumo||'',perfil:l.perfil||'',etapa:NOMES[etapaDe(l)]||etapaDe(l),conversa:conversaParaAurora()}).catch(()=>({ok:false,erro:'falha de rede'}));
+  if(CV.jid!==jid)return;CV.sug.carregando=false;if(j.ok)CV.sug.dados={dica:j.dica,sugestoes:j.sugestoes||[]};else CV.sug.erro=j.erro||'A Aurora não conseguiu sugerir agora.';cvLado()}
+function sugHtml(l){if(!D.podeWhats||comQuem(l).k!=='thalia')return '';const sg=CV.sug.jid===CV.jid?CV.sug:{};
+  const corpo=sg.carregando?'<p class="muted" style="font-size:12.5px">A Aurora está lendo a conversa…</p>'
+    :sg.erro?'<p class="cv-err">'+esc(sg.erro)+'</p>'
+    :sg.dados?((sg.dados.dica?'<p class="cv-sug-dica">💡 '+esc(sg.dados.dica)+'</p>':'')+sg.dados.sugestoes.map((x,i)=>'<div class="cv-sug-it"><b>'+esc(x.titulo)+'</b><p>'+fmtWA(x.texto)+'</p><button type="button" class="btn ghost" onclick="cvUsaSug('+i+')">Usar esta resposta</button></div>').join(''))
+    :'<p class="muted" style="font-size:12.5px">Quando o lead mandar mensagem, a Aurora sugere respostas aqui. Ou peça agora.</p>';
+  const ens=D.podeEnsinar&&CV.resp&&CV.resp.jid===CV.jid?'<button type="button" class="btn ghost cv-ensina" onclick="cvEnsina()">📚 Ensinar minha última resposta à Aurora</button>':'';
+  return '<div class="card cv-aisug"><div class="cv-sug-h"><b>🤖 Sugestões da Aurora</b><button type="button" class="btn ghost" onclick="cvSugere(true)" '+(sg.carregando?'disabled':'')+'>'+(sg.dados?'↻ Outras':'Pedir sugestões')+'</button></div>'+corpo+ens+'</div>'}
+function cvUsaSug(i){const x=CV.sug.dados&&CV.sug.dados.sugestoes[i];if(!x)return;const tx=$('#cvTx');tx.value=x.texto;CV.sugUsada=x.texto;$('#cvW').classList.remove('lado');tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)}
+// Guarda a resposta que a pessoa enviou (e a última fala do lead) para poder virar orientação da Aurora.
+function cvGuardaResposta(t){const c=cvAtual(),l=leadDe(c);if(!l||comQuem(l).k!=='thalia')return;const u=ultimaDoLead();CV.resp={jid:CV.jid,lead:u?(autorDe(c.numero,u).texto||u.texto||''):'',resp:t};setTimeout(cvLado,0)}
+async function cvEnsina(){const r0=CV.resp;if(!r0)return;
+  const texto=('Exemplo aprovado pela equipe ('+meuNome()+'): quando o lead disser algo como "'+String(r0.lead).replace(/\s+/g,' ').slice(0,300)+'", uma boa resposta é: "'+String(r0.resp).replace(/\s+/g,' ').slice(0,900)+'". Use como referência de tom e conteúdo, sem copiar igual.').slice(0,1500);
+  const j=await cvPost('/aura/instrucao',{texto}).catch(()=>({ok:false,erro:'falha de rede'}));
+  if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui ensinar a Aurora agora.';return}
+  CV.resp=null;cvLado();cvAvisa(j.teste?'Versão de teste: a orientação não foi gravada.':'Pronto! A Aurora vai usar essa resposta como exemplo nas próximas conversas.')}
+// Botões que chamam estas funções pelo onclick precisam delas no escopo da página.
+window.cvSugere=cvSugere;window.cvEnsina=cvEnsina;window.cvUsaSug=cvUsaSug;window.cvFinaliza=cvFinaliza;window.cvTrAbre=cvTrAbre;window.cvNovoLead=cvNovoLead;window.cvFecha=cvFecha;window.cvConversar=cvConversar;
 // Nova conversa: escolher um lead (pelo nome) ou digitar o número, e mandar a primeira mensagem.
 const achaConversa=n=>CV.lista.find(c=>c.numero&&chaveTel(c.numero)===chaveTel(n));
 function cvNovaAbre(pre){$('#cvNvN').value=pre||'';$('#cvNvT').value='';$('#cvNvErr').textContent='';cvNvSug();$('#cvNv').classList.add('on');setTimeout(()=>(pre?$('#cvNvT'):$('#cvNvN')).focus(),30)}

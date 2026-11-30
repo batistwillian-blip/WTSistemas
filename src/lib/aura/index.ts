@@ -99,3 +99,27 @@ export async function renderPanel(data: Record<string, unknown>) {
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   return (await template).replace("__DATA__", () => json);
 }
+
+export type Sugestoes = { dica: string; sugestoes: { titulo: string; texto: string }[] };
+export type PedidoSugestoes = {
+  nome: string;
+  curso: string;
+  resumo: string;
+  perfil: string;
+  etapa: string;
+  atendente: string;
+  conversa: { autor: "lead" | "thalia" | "aurora" | "equipe"; nome: string; texto: string }[];
+};
+
+/** A Aurora lê a conversa (que está com a Thalia) e sugere respostas. Não envia nada ao lead. */
+export async function sugestoesDaAurora(p: PedidoSugestoes): Promise<Sugestoes> {
+  const body = await call("portal-aura-sugestoes", { method: "POST", body: JSON.stringify(p) }, 90_000);
+  const lista = Array.isArray(body.sugestoes) ? body.sugestoes : [];
+  return {
+    dica: String(body.dica || ""),
+    sugestoes: lista
+      .map((s: Record<string, unknown>) => ({ titulo: String(s?.titulo || "Sugestão").slice(0, 60), texto: String(s?.texto || "").slice(0, 1500) }))
+      .filter((s: { texto: string }) => s.texto)
+      .slice(0, 3),
+  };
+}
