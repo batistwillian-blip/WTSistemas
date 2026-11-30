@@ -2,8 +2,8 @@
 // A chave fica só no servidor; o navegador conversa com o portal, nunca direto com a Evolution.
 import { inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { whatsappLids } from "@/db/schema";
-import { aprendeNumeros, parseContatos, parseConversas, parseMensagens, type Contato, type Conversa, type Mensagem } from "./parse";
+import { whatsappAtendimentos, whatsappLids } from "@/db/schema";
+import { aprendeNumeros, parseContatos, parseConversas, parseMensagens, situacaoAtendimento, type Contato, type Conversa, type Mensagem } from "./parse";
 
 // Número verdadeiro das conversas com número escondido (@lid), aprendido das mensagens que passam.
 // Fica em memória para ser rápido e no banco (whatsapp_lids) para não se perder a cada publicação.
@@ -184,7 +184,12 @@ export async function conversasWhats(): Promise<Conversa[]> {
     const a = agenda.get(jid);
     contatos.set(jid, { nome: a?.nome || nomeDoJid.get(jid) || "", numero: numeroDoLid.get(jid) || a?.numero || "" });
   }
-  return parseConversas(chats, contatos);
+  const lista = parseConversas(chats, contatos);
+  const regs = new Map((await db.select().from(whatsappAtendimentos).catch(() => [])).map((r) => [r.jid, r]));
+  return lista.map((c) => {
+    const s = situacaoAtendimento(c, regs.get(c.jid));
+    return { ...c, finalizada: s.finalizada, finalizadaPor: s.por, finalizadaAuto: s.automatica };
+  });
 }
 
 /** Para o administrador entender como o WhatsApp manda as conversas com número escondido (@lid). */
@@ -238,4 +243,11 @@ export async function enviarArquivoWhats(numero: string, a: { tipo: "image" | "v
 /** Envia áudio como mensagem de voz (a Evolution converte para o formato do WhatsApp). */
 export async function enviarAudioWhats(numero: string, base64: string) {
   await evo(`/message/sendWhatsAppAudio/${inst}`, { method: "POST", body: { number: numero, audio: base64 } });
+}
+
+/** Finaliza ou reabre o atendimento de uma conversa (como fechar/reabrir o ticket na Netsapp). */
+export async function marcaAtendimento(jid: string, acao: "finalizar" | "reabrir", por: string) {
+  const agora = new Date();
+  const valores = acao === "finalizar" ? { finalizadoEm: agora, finalizadoPor: por, reabertoEm: null } : { finalizadoEm: null, finalizadoPor: null, reabertoEm: agora };
+  await db.insert(whatsappAtendimentos).values({ jid, ...valores }).onConflictDoUpdate({ target: whatsappAtendimentos.jid, set: valores });
 }

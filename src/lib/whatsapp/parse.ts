@@ -63,7 +63,7 @@ export function midiaDaMensagem(message: unknown): Midia | null {
   }
   return null;
 }
-export type Conversa = { jid: string; numero: string; nome: string; foto: string; ultima: string; deMim: boolean; em: string | null; naoLidas: number };
+export type Conversa = { jid: string; numero: string; nome: string; foto: string; ultima: string; deMim: boolean; em: string | null; naoLidas: number; finalizada?: boolean; finalizadaPor?: string; finalizadaAuto?: boolean };
 
 /** Horário da mensagem: o WhatsApp manda segundos desde 1970 (número ou texto). */
 export function quando(ts: unknown): string | null {
@@ -240,4 +240,31 @@ export function parseTransferencia(body: unknown, etapas: readonly string[]): Tr
   if (numero.length < 10 || !para) return null;
   if (para === "aurora" && !orientacao && !etapa) return null;
   return { numero, para, orientacao, etapa };
+}
+
+export type RegistroAtendimento = { finalizadoEm: Date | null; finalizadoPor: string | null; reabertoEm: Date | null };
+export const DIAS_PARADA = 7;
+
+/**
+ * A conversa está finalizada? (como o ticket da Netsapp)
+ * - Finalizada por alguém: continua finalizada até o lead mandar mensagem nova depois disso
+ *   (mensagem nossa ou da Aurora, como um lembrete, não reabre).
+ * - Sem ninguém finalizar: conta como finalizada se está parada há mais de 7 dias,
+ *   a não ser que alguém tenha reaberto nesse período.
+ */
+export function situacaoAtendimento(
+  c: { em: string | null; deMim: boolean },
+  reg: RegistroAtendimento | undefined,
+  agora = Date.now(),
+): { finalizada: boolean; por: string; automatica: boolean } {
+  const em = c.em ? new Date(c.em).getTime() : 0;
+  const fim = reg?.finalizadoEm?.getTime() ?? 0;
+  if (fim) {
+    const leadVoltou = em > fim && !c.deMim;
+    return leadVoltou ? { finalizada: false, por: "", automatica: false } : { finalizada: true, por: reg?.finalizadoPor ?? "", automatica: false };
+  }
+  const reaberta = reg?.reabertoEm?.getTime() ?? 0;
+  const limite = agora - DIAS_PARADA * 864e5;
+  if (em && em < limite && reaberta < limite) return { finalizada: true, por: "", automatica: true };
+  return { finalizada: false, por: "", automatica: false };
 }

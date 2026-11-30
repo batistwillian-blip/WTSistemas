@@ -125,6 +125,8 @@ td .nv{margin-bottom:6px}
 .msg.l{background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
+.cv-abas{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cv-abas button{border:0;background:none;color:var(--muted);padding:9px 6px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;border-bottom:2px solid transparent}.cv-abas button.on{color:var(--ink);background:var(--glass2);border-bottom-color:var(--v2)}.cv-abas b{font-weight:600;opacity:.7}
+.cv-aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--glass2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}.cv-aviso[hidden]{display:none}
 .cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
 .cv-sel{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}.cv-who{font-size:10.5px;font-weight:700;color:var(--w);border:1px solid color-mix(in srgb,var(--w) 55%,transparent);background:color-mix(in srgb,var(--w) 12%,transparent);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .msg small{display:block;opacity:.7;font-size:10.5px;margin-top:3px}
@@ -170,7 +172,7 @@ td .nv{margin-bottom:6px}
   .cv-w.lado .cv-lado{display:block;position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);z-index:6;background:var(--bg2);box-shadow:-12px 0 30px rgba(0,0,0,.45)}.cv-w.lado .cv-lado-x{display:inline-block;margin-bottom:10px}}
 @media(max-width:700px){.cv-w{grid-template-columns:1fr;height:72dvh;min-height:420px}.cv-chat{display:none}.cv-volta{display:inline-block}
   .cv-w.aberta{position:fixed;left:0;right:0;top:var(--vvt,0px);bottom:auto;z-index:60;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
-  .cv-topo{padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;gap:6px}.cv-topo .cv-sel{order:5;width:100%;margin-left:0!important}.cv-acoes{margin-left:auto}.cv-msgs{padding:10px}.msg{max-width:92%}
+  .cv-topo{padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;gap:6px}.cv-topo .cv-sel{order:5;width:100%;margin-left:0!important}.cv-acoes{order:6;width:100%;margin-left:0;flex-wrap:nowrap}.cv-acoes .btn{flex:1;padding:8px 6px;white-space:nowrap}.cv-msgs{padding:10px}.msg{max-width:92%}
   .cv-form textarea{font-size:16px}body.cv-aberta .cx-fab{display:none}}
 .btn.ghost{background:var(--glass2);border:1px solid var(--line);font-weight:600}
 .mv{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -212,10 +214,10 @@ $('#app').innerHTML=`
   <section class="kpis" id="kpis"></section>
   <section id="kanban" style="display:none"><div class="kb-nav" id="kbn"><button type="button" id="kbe" title="Rolar para a esquerda">◀</button><div class="kb-top" id="kbt"><div id="kbtw"></div></div><button type="button" id="kbd" title="Rolar para a direita">▶</button></div><div class="kb" id="kb"></div><p class="muted" style="margin:6px 2px">${D.podeMover?'Arraste o card ou clique nele e use "Mover para".':'Seu acesso é só de consulta: clique no card para ver os detalhes.'} Matriculado é sempre confirmado por uma pessoa.</p></section>
   <section id="conversas" style="display:none">
-    <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
+    <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span><span class="cv-aviso" id="cvAviso" role="status" hidden></span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
     <div id="cvCon"></div>
     <div class="cv-w" id="cvW" hidden>
-      <aside class="cv-lista">${D.podeWhats?'<button type="button" class="btn cv-nova" id="cvNova">＋ Nova conversa</button>':''}<input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
+      <aside class="cv-lista">${D.podeWhats?'<button type="button" class="btn cv-nova" id="cvNova">＋ Nova conversa</button>':''}<input id="cvQ" placeholder="Buscar conversa, lead ou curso" autocomplete="off"><div class="cv-abas" id="cvAbas" role="tablist"><button type="button" data-a="abertas" class="on">Abertas <b></b></button><button type="button" data-a="finalizadas">Finalizadas <b></b></button></div><div class="cv-fil" id="cvFil"><button type="button" data-f="" class="on">Todas <b></b></button><button type="button" data-f="aurora">Aurora <b></b></button><button type="button" data-f="thalia">Thalia <b></b></button><button type="button" data-f="espera">Sem resposta <b></b></button><button type="button" data-f="nl">Não lidas <b></b></button></div><div id="cvL"><div class="empty">Carregando conversas…</div></div></aside>
       <div class="cv-chat"><div class="cv-topo" id="cvTopo"><span class="muted">Escolha uma conversa à esquerda.</span></div><div class="cv-msgs" id="cvM"></div>
         <form class="cv-form" id="cvF" hidden><div class="cv-arq" id="cvArq" hidden></div><button type="button" class="cv-ic" id="cvClip" title="Enviar foto, vídeo ou documento" aria-label="Anexar arquivo">📎</button><button type="button" class="cv-ic" id="cvEmoB" title="Emojis" aria-label="Escolher emoji" aria-expanded="false">😊</button><div class="cv-emo" id="cvEmo" hidden></div><input type="file" id="cvFile" hidden accept="image/jpeg,image/png,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,audio/*"><textarea id="cvTx" rows="1"></textarea><button type="button" class="cv-ic" id="cvMic" title="Gravar áudio" aria-label="Gravar áudio">🎤</button><button class="btn" id="cvE" type="submit">Enviar</button>
           <div class="cv-rec" id="cvRec" hidden><span class="cv-recdot"></span><b id="cvRecT" class="mono">0:00</b><span class="muted">Gravando áudio…</span><span style="flex:1"></span><button type="button" class="btn ghost" id="cvRecX">Cancelar</button><button type="button" class="btn" id="cvRecOk">Enviar áudio</button></div><p class="cv-err" id="cvErr"></p></form></div>
@@ -691,13 +693,17 @@ const seloEspera=m=>m===null||m<2?'':`<span class="cv-who" style="--w:${m>=30?'#
 async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=j.conversas||[];idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
 function cvDesenhaLista(){
   const q=($('#cvQ').value||'').toLowerCase().trim(),f=CV.f||'';
-  const base=CV.lista.map(c=>({c,l:leadDe(c)})).filter(({c,l})=>(inst==='todas'||(l&&daInst(l)))&&(!q||[c.nome,c.numero,l&&l.nome,l&&l.curso_interesse].join(' ').toLowerCase().includes(q)));
+  const aba=CV.aba||'abertas';
+  const todasDaInst=CV.lista.map(c=>({c,l:leadDe(c)})).filter(({c,l})=>(inst==='todas'||(l&&daInst(l)))&&(!q||[c.nome,c.numero,l&&l.nome,l&&l.curso_interesse].join(' ').toLowerCase().includes(q)));
   const passa={'':()=>true,aurora:x=>comQuem(x.l).k==='aurora',thalia:x=>comQuem(x.l).k==='thalia',espera:x=>(espera(x.c)??-1)>=2,nl:x=>x.c.naoLidas>0};
+  document.querySelectorAll('#cvAbas button').forEach(b=>{b.classList.toggle('on',b.dataset.a===aba);b.querySelector('b').textContent=todasDaInst.filter(x=>!!x.c.finalizada===(b.dataset.a==='finalizadas')).length});
+  // Abertas x Finalizadas, como os tickets da Netsapp; os filtros abaixo valem dentro da aba escolhida.
+  const base=todasDaInst.filter(x=>!!x.c.finalizada===(aba==='finalizadas'));
   document.querySelectorAll('#cvFil button').forEach(b=>{const n=base.filter(passa[b.dataset.f]).length;b.classList.toggle('on',b.dataset.f===f);b.querySelector('b').textContent=n});
   const it=base.filter(passa[f]||passa['']);
   $('#cvL').innerHTML=it.length?it.map(({c,l})=>{const cor=l?INST[instDe(l)][1]:'#8C82B3';const nome=(l&&l.nome)||c.nome||c.numero||'Contato';
     const au=autorDe(c.numero,{deMim:c.deMim,texto:c.ultima,nome:''}),w=comQuem(l);
-    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
+    return `<button type="button" class="cv-it ${c.jid===CV.jid?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}${c.finalizada?`<i>✓ ${c.finalizadaAuto?'parada há mais de 7 dias':'finalizada'+(c.finalizadaPor?' por '+esc(c.finalizadaPor):'')}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
     :`<div class="empty">${q?'Nenhuma conversa com essa busca.':f?'Nenhuma conversa neste filtro.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
   $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
 }
@@ -734,7 +740,9 @@ async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid;
 function cvLado(){
   const c=CV.lista.find(x=>x.jid===CV.jid)||{};const l=leadDe(c);
   const w=comQuem(l);
-  const acoes=`<span class="cv-acoes">${l&&D.podeMover?'<button type="button" class="btn ghost" onclick="cvTrAbre()">↪ Transferir</button>':''}<button type="button" class="btn ghost cv-info" onclick="document.getElementById(\'cvW\').classList.toggle(\'lado\')">ⓘ Lead</button></span>`;
+  const podeFin=(D.podeWhats||D.podeMover)&&!!c.jid;
+  const btFin=!podeFin?'':c.finalizada?'<button type="button" class="btn ghost" onclick="cvFinaliza(\'reabrir\')">↺ Reabrir</button>':'<button type="button" class="btn" onclick="cvFinaliza(\'finalizar\')" title="Tira a conversa da lista de abertas. Ela volta sozinha se o lead mandar mensagem.">✓ Finalizar</button>';
+  const acoes=`<span class="cv-acoes">${btFin}${l&&D.podeMover?'<button type="button" class="btn ghost" onclick="cvTrAbre()">↪ Transferir</button>':''}<button type="button" class="btn ghost cv-info" onclick="document.getElementById(\'cvW\').classList.toggle(\'lado\')">ⓘ Lead</button></span>`;
   $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()" aria-label="Voltar para a lista">◀</button><div style="min-width:0"><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>${acoes}`;
   const fechaLado='<button type="button" class="btn ghost cv-lado-x" onclick="document.getElementById(\'cvW\').classList.remove(\'lado\')">✕ Fechar</button>';
   const ult=(CV.notas||[])[0];
@@ -807,6 +815,14 @@ $('#cvMic').onclick=cvGrava;$('#cvRecX').onclick=()=>cvParaGravacao(false);$('#c
 if(window.visualViewport){const vv=visualViewport,raiz=document.documentElement.style;
   const ajusta=()=>{raiz.setProperty('--vvh',vv.height+'px');raiz.setProperty('--vvt',vv.offsetTop+'px');if(document.activeElement===$('#cvTx')){const m=$('#cvM');m.scrollTop=m.scrollHeight}};
   vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);ajusta()}
+// Finalizar (sai da lista de abertas, como fechar o ticket na Netsapp) ou reabrir a conversa.
+function cvFinaliza(acao){const c=CV.lista.find(x=>x.jid===CV.jid);if(!c)return;
+  cvPost('/aura/whatsapp/atendimento',{jid:c.jid,acao}).then(j=>{if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui '+(acao==='finalizar'?'finalizar':'reabrir')+'.';return}
+    c.finalizada=acao==='finalizar';c.finalizadaPor=c.finalizada?(D.usuario||''):'';c.finalizadaAuto=false;
+    if(c.finalizada){cvFecha();cvAvisa('Conversa finalizada. Ela volta para Abertas se o lead mandar mensagem.')}else{cvLado();cvAvisa('Conversa reaberta.')}
+    cvDesenhaLista()}).catch(()=>{$('#cvErr').textContent='Falha de rede. Tente de novo.'})}
+function cvAvisa(t){const a=$('#cvAviso');a.textContent=t;a.hidden=false;clearTimeout(a._t);a._t=setTimeout(()=>{a.hidden=true},4000)}
+document.querySelectorAll('#cvAbas button').forEach(b=>b.onclick=()=>{CV.aba=b.dataset.a;cvDesenhaLista()});
 // Nova conversa: escolher um lead (pelo nome) ou digitar o número, e mandar a primeira mensagem.
 const achaConversa=n=>CV.lista.find(c=>c.numero&&chaveTel(c.numero)===chaveTel(n));
 function cvNovaAbre(pre){$('#cvNvN').value=pre||'';$('#cvNvT').value='';$('#cvNvErr').textContent='';cvNvSug();$('#cvNv').classList.add('on');setTimeout(()=>(pre?$('#cvNvT'):$('#cvNvN')).focus(),30)}

@@ -417,3 +417,14 @@ export const whatsappLids = pgTable("whatsapp_lids", {
   procuradoEm: timestamp("procurado_em", { withTimezone: true }),
   atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Atendimento de cada conversa do WhatsApp (como o "ticket" da Netsapp): finalizada some da lista de
+ * abertas e volta sozinha quando o lead manda mensagem nova.
+ */
+export const whatsappAtendimentos = pgTable("whatsapp_atendimentos", {
+  jid: text("jid").primaryKey(),
+  finalizadoEm: timestamp("finalizado_em", { withTimezone: true }),
+  finalizadoPor: text("finalizado_por"),
+  reabertoEm: timestamp("reaberto_em", { withTimezone: true }),
+});

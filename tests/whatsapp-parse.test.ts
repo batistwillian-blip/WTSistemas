@@ -14,6 +14,7 @@ import {
   parseTransferencia,
   textoDaMensagem,
   tipoDeEnvio,
+  situacaoAtendimento,
   tiraAssinatura,
 } from "@/lib/whatsapp/parse";
 
@@ -143,5 +144,20 @@ describe("número escondido (@lid) aprendido das mensagens", () => {
     expect(nomes.has("955@lid")).toBe(false);
     const r = parseMensagens({ messages: { records: [{ key: { id: "x" }, message: { conversation: "1" }, messageTimestamp: 1 }, { key: { id: "x" }, message: { conversation: "1" }, messageTimestamp: 1 }] } });
     expect(r).toHaveLength(1);
+  });
+});
+
+describe("atendimento finalizado (como o ticket da Netsapp)", () => {
+  const agora = new Date("2026-11-30T15:00:00Z").getTime();
+  const fim = { finalizadoEm: new Date("2026-11-30T12:00:00Z"), finalizadoPor: "Thalia", reabertoEm: null };
+  it("finalizada continua assim até o lead mandar mensagem nova", () => {
+    expect(situacaoAtendimento({ em: "2026-11-30T11:00:00Z", deMim: false }, fim, agora)).toMatchObject({ finalizada: true, por: "Thalia" });
+    expect(situacaoAtendimento({ em: "2026-11-30T13:00:00Z", deMim: true }, fim, agora).finalizada).toBe(true);
+    expect(situacaoAtendimento({ em: "2026-11-30T13:00:00Z", deMim: false }, fim, agora).finalizada).toBe(false);
+  });
+  it("parada há mais de 7 dias conta como finalizada, salvo se reaberta", () => {
+    expect(situacaoAtendimento({ em: "2026-11-10T10:00:00Z", deMim: false }, undefined, agora)).toMatchObject({ finalizada: true, automatica: true });
+    expect(situacaoAtendimento({ em: "2026-11-29T10:00:00Z", deMim: false }, undefined, agora).finalizada).toBe(false);
+    expect(situacaoAtendimento({ em: "2026-11-10T10:00:00Z", deMim: false }, { finalizadoEm: null, finalizadoPor: null, reabertoEm: new Date("2026-11-30T10:00:00Z") }, agora).finalizada).toBe(false);
   });
 });
