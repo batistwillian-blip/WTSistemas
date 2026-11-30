@@ -251,3 +251,19 @@ export async function marcaAtendimento(jid: string, acao: "finalizar" | "reabrir
   const valores = acao === "finalizar" ? { finalizadoEm: agora, finalizadoPor: por, reabertoEm: null } : { finalizadoEm: null, finalizadoPor: null, reabertoEm: agora };
   await db.insert(whatsappAtendimentos).values({ jid, ...valores }).onConflictDoUpdate({ target: whatsappAtendimentos.jid, set: valores });
 }
+
+/**
+ * Números de conversas escondidas (@lid) que a Central descobriu comparando as mensagens com o
+ * histórico da Aurora (que guarda o número de cada lead). Grava para não precisar descobrir de novo.
+ */
+export async function guardaNumerosDescobertos(pares: { jid: string; numero: string }[]) {
+  await carregaDoBanco();
+  const novos = pares.filter((p) => /^\d{5,25}@lid$/.test(p.jid) && /^55\d{10,11}$/.test(p.numero) && numeroDoLid.get(p.jid) !== p.numero).slice(0, 200);
+  if (!novos.length) return 0;
+  for (const p of novos) numeroDoLid.set(p.jid, p.numero);
+  await db
+    .insert(whatsappLids)
+    .values(novos.map((p) => ({ lid: p.jid, numero: p.numero, atualizadoEm: new Date() })))
+    .onConflictDoUpdate({ target: whatsappLids.lid, set: { numero: sql`excluded.numero`, atualizadoEm: sql`now()` } });
+  return novos.length;
+}

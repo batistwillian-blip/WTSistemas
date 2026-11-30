@@ -707,7 +707,20 @@ function agrupa(lista){const m=new Map(),out=[];for(const c of lista){const k=c.
   g.jids.push(c.jid);const nl=(g.naoLidas||0)+(c.naoLidas||0),nome=(g.nome&&!/^\d+$/.test(g.nome))?g.nome:c.nome;
   if(String(c.em||'')>String(g.em||''))Object.assign(g,c,{jids:g.jids});g.naoLidas=nl;g.nome=nome||g.nome}return out}
 const cvAtual=()=>CV.lista.find(x=>(x.jids||[x.jid]).includes(CV.jid));
-async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;CV.lista=agrupa(j.conversas||[]);idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
+// Conversa com número escondido (@lid): descobre o número comparando o texto das mensagens com o
+// histórico da Aurora (D.conversas), que guarda o número de cada lead. Assim a conversa se liga ao lead
+// (etapa, Aurora/Thalia, filtros). O que for descoberto é gravado no servidor.
+CV.descob=CV.descob||new Map();CV.aGravar=CV.aGravar||[];
+let idxHist=null,idxHistDe=null;
+// Só aceita quando o texto é de UM lead só: mensagem igual mandada a vários (campanha) não serve.
+function histIndex(){if(idxHistDe===D.conversas&&idxHist)return idxHist;const m=new Map();(D.conversas||[]).forEach(c=>{if(c&&c.numero&&c.texto){const t=normT(String(c.texto).replace(ASS,'$2'));if(t.length<12)return;const k=chaveTel(c.numero),a=m.get(t);if(!a)m.set(t,{n:c.numero,k});else if(a.k!==k)a.amb=true}});idxHist=m;idxHistDe=D.conversas;return m}
+function numeroPeloTexto(txt){const t=normT(String(txt||'').replace(ASS,'$2'));if(t.length<12)return '';const m=histIndex(),e=m.get(t);if(e)return e.amb?'':e.n;
+  if(t.length<25)return '';let achado=null;for(const [k,v] of m){if(k.includes(t)||(k.length>=25&&t.includes(k))){if(v.amb)return '';if(achado&&achado.k!==v.k)return '';achado=v}}return achado?achado.n:''}
+function descobre(lista){for(const c of lista){if(c.numero||!String(c.jid).endsWith('@lid'))continue;
+  const chave=c.jid+'|'+c.ultima;if(CV.descob.has(chave)){const n=CV.descob.get(chave);if(n)c.numero=n;continue}
+  const n=numeroPeloTexto(c.ultima);CV.descob.set(chave,n);if(n){c.numero=n;CV.aGravar.push({jid:c.jid,numero:n})}}
+  if(CV.aGravar.length){const pares=CV.aGravar.splice(0,200);cvPost('/aura/whatsapp/aprende',{pares}).catch(()=>{})}}
+async function cvLista(){try{const j=await cvGet('/aura/whatsapp/conversas');if(!j.ok)return;const cs=j.conversas||[];descobre(cs);CV.lista=agrupa(cs);idxTel();idxAurora();cvDesenhaLista();if(CV.jid)cvLado()}catch(e){}}
 function cvDesenhaLista(){
   const q=($('#cvQ').value||'').toLowerCase().trim(),f=CV.f||'';
   const aba=CV.aba||'abertas';
@@ -754,6 +767,7 @@ $('#cvZoom').onclick=()=>$('#cvZoom').classList.remove('on');
 async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid,c=cvAtual(),jids=c&&c.jids?c.jids:[jid];
   try{const rs=await Promise.all(jids.map(x=>cvGet('/aura/whatsapp/mensagens?jid='+encodeURIComponent(x))));if(jid!==CV.jid||!rs.some(j=>j.ok))return;
     const visto=new Set(),todas=rs.flatMap(j=>j.ok?j.mensagens:[]).filter(m=>!visto.has(m.id)&&visto.add(m.id)).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||'')));
+    if(c&&!c.numero&&String(c.jid).endsWith('@lid')){for(let i=todas.length-1;i>=0&&!c.numero;i--){const n=numeroPeloTexto(todas[i].texto);if(n){c.numero=n;cvPost('/aura/whatsapp/aprende',{pares:(c.jids||[c.jid]).filter(x=>x.endsWith('@lid')).map(x=>({jid:x,numero:n}))}).catch(()=>{});setTimeout(()=>{cvLista()},50)}}}
     const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(todas)===ids(CV.msgs))return;CV.msgs=todas;cvDesenhaMsgs(rolar);cvSugereSePrecisa()}catch(e){}}
 function cvLado(){
   const c=cvAtual()||{};const l=leadDe(c);
