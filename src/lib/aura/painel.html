@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Central de vendas da Aura · WT Sistemas</title>
 <!-- Ícone da aba: o mesmo do site aurasc.com.br -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%236411E8%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2215%22%20r%3D%225.5%22%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M29.6%2047.6c-6.6%200-11.3-5.3-11.3-12.4%200-7.2%204.8-12.6%2011.6-12.6%203.2%200%205.6%201.3%207.1%203.3v-2.8h6.3V47h-6.3v-2.8c-1.5%202.1-4%203.4-7.4%203.4Zm1.3-5.8c3.6%200%206.1-2.8%206.1-6.6s-2.5-6.6-6.1-6.6c-3.6%200-6.1%202.8-6.1%206.6s2.5%206.6%206.1%206.6Z%22%2F%3E%3C%2Fsvg%3E">
@@ -169,7 +169,7 @@ td .nv{margin-bottom:6px}
 @media(max-width:1100px){.cv-w{grid-template-columns:300px minmax(0,1fr);position:relative}.cv-lado{display:none}.cv-info{display:inline-flex}
   .cv-w.lado .cv-lado{display:block;position:absolute;top:0;right:0;bottom:0;width:min(340px,100%);z-index:6;background:var(--bg2);box-shadow:-12px 0 30px rgba(0,0,0,.45)}.cv-w.lado .cv-lado-x{display:inline-block;margin-bottom:10px}}
 @media(max-width:700px){.cv-w{grid-template-columns:1fr;height:72dvh;min-height:420px}.cv-chat{display:none}.cv-volta{display:inline-block}
-  .cv-w.aberta{position:fixed;inset:0;z-index:60;height:100dvh;min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
+  .cv-w.aberta{position:fixed;left:0;right:0;top:var(--vvt,0px);bottom:auto;z-index:60;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0;background:var(--bg)}.cv-w.aberta .cv-lista{display:none}.cv-w.aberta .cv-chat{display:flex}
   .cv-topo{padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;gap:6px}.cv-topo .cv-sel{order:5;width:100%;margin-left:0!important}.cv-acoes{margin-left:auto}.cv-msgs{padding:10px}.msg{max-width:92%}
   .cv-form textarea{font-size:16px}body.cv-aberta .cx-fab{display:none}}
 .btn.ghost{background:var(--glass2);border:1px solid var(--line);font-weight:600}
@@ -748,7 +748,7 @@ function cvLado(){
   }else{
     $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
   }
-  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode||!window.MediaRecorder;$('#cvErr').textContent='';
+  const pode=D.podeWhats&&!!c.numero;$('#cvF').hidden=!D.podeWhats;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode;if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
   $('#cvTx').placeholder=pode?'Escreva a mensagem':'Este contato esconde o número; responda pelo celular.';
 }
 function cvNovoLead(){const c=CV.lista.find(x=>x.jid===CV.jid);const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
@@ -783,10 +783,16 @@ $('#cvFile').onchange=function(){const f=this.files&&this.files[0];if(!f)return;
   $('#cvArq').querySelector('button').onclick=cvLimpaArq;$('#cvTx').focus()};
 // Gravar áudio pelo microfone (computador ou celular). Vai para o lead como mensagem de voz.
 let rec=null,recPartes=[],recT0=0,recTimer=null;
-async function cvGrava(){if(rec)return;$('#cvErr').textContent='';
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('#cvErr').textContent='Não consegui usar o microfone. Libere o acesso ao microfone no navegador e tente de novo.';return}
-  const tipo=['audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  rec=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined);recPartes=[];rec.ondataavailable=e=>{if(e.data.size)recPartes.push(e.data)};rec.start();recT0=Date.now();
+let recIniciando=false;
+async function cvGrava(){if(rec||recIniciando)return;const er=$('#cvErr');
+  // Navegador de dentro de outro app (Instagram, WhatsApp...) ou muito antigo não grava: avisa em vez de não fazer nada.
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){er.textContent='Este navegador não grava áudio. Abra a Central no Chrome (Android) ou no Safari atualizado (iPhone).';return}
+  recIniciando=true;er.textContent='Liberando o microfone…';$('#cvTx').blur();
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){recIniciando=false;er.textContent=e&&e.name==='NotAllowedError'?'O microfone está bloqueado para a Central. Toque no cadeado ao lado do endereço do site e permita o microfone.':'Não consegui usar o microfone ('+(e&&e.name||'erro')+'). Feche outros apps que estejam usando o microfone e tente de novo.';return}
+  const tipo=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{rec=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined)}catch(e){rec=new MediaRecorder(st)}
+  recPartes=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)recPartes.push(e.data)};rec.start(500);recT0=Date.now();recIniciando=false;er.textContent='';
   $('#cvF').classList.add('gravando');$('#cvRec').hidden=false;
   recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recT0)/1000);$('#cvRecT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=300)cvParaGravacao(true)},250)}
 function cvParaGravacao(enviar){if(!rec)return;const r=rec;rec=null;clearInterval(recTimer);$('#cvF').classList.remove('gravando');$('#cvRec').hidden=true;$('#cvRecT').textContent='0:00';
@@ -794,6 +800,13 @@ function cvParaGravacao(enviar){if(!rec)return;const r=rec;rec=null;clearInterva
     const tipo=(r.mimeType||'audio/webm').split(';')[0],ext=tipo.includes('mp4')?'m4a':tipo.includes('ogg')?'ogg':'webm';
     await cvEnviaArquivo(new File(recPartes,'audio-'+Date.now()+'.'+ext,{type:tipo}),'')};r.stop()}
 $('#cvMic').onclick=cvGrava;$('#cvRecX').onclick=()=>cvParaGravacao(false);$('#cvRecOk').onclick=()=>cvParaGravacao(true);
+// No celular, com o teclado aberto, o 1º toque num botão fechava o teclado, a tela mudava de tamanho
+// e o toque se perdia. Segurar o foco no pointerdown mantém o botão no lugar e o toque vale.
+['#cvMic','#cvClip','#cvEmoB','#cvE','#cvRecX','#cvRecOk'].forEach(s=>{const b=$(s);if(b)b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')e.preventDefault()})});
+// Mantém a conversa do tamanho da parte visível da tela quando o teclado do celular abre.
+if(window.visualViewport){const vv=visualViewport,raiz=document.documentElement.style;
+  const ajusta=()=>{raiz.setProperty('--vvh',vv.height+'px');raiz.setProperty('--vvt',vv.offsetTop+'px');if(document.activeElement===$('#cvTx')){const m=$('#cvM');m.scrollTop=m.scrollHeight}};
+  vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);ajusta()}
 // Nova conversa: escolher um lead (pelo nome) ou digitar o número, e mandar a primeira mensagem.
 const achaConversa=n=>CV.lista.find(c=>c.numero&&chaveTel(c.numero)===chaveTel(n));
 function cvNovaAbre(pre){$('#cvNvN').value=pre||'';$('#cvNvT').value='';$('#cvNvErr').textContent='';cvNvSug();$('#cvNv').classList.add('on');setTimeout(()=>(pre?$('#cvNvT'):$('#cvNvN')).focus(),30)}
