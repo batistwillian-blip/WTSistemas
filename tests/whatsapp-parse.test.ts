@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aprendeNumeros,
   assinar,
   chaveTelefone,
   envioLiberado,
@@ -123,5 +124,24 @@ describe("nomes e número escondido", () => {
   it("lê a assinatura da Aurora e da Netsapp sem dois-pontos", () => {
     expect(tiraAssinatura("*Aurora*\nOi, Maria")).toEqual({ autor: "Aurora", texto: "Oi, Maria" });
     expect(tiraAssinatura("Oi *tudo* bem")).toEqual({ autor: "", texto: "Oi *tudo* bem" });
+  });
+});
+
+describe("número escondido (@lid) aprendido das mensagens", () => {
+  it("guarda o número de key.remoteJidAlt e o nome do lead, e tira mensagens repetidas", () => {
+    const numeros = new Map<string, string>(), nomes = new Map<string, string>();
+    aprendeNumeros(
+      [
+        { remoteJid: "955@lid", lastMessage: { key: { id: "a", fromMe: true, remoteJid: "955@lid", remoteJidAlt: "554799436907@s.whatsapp.net" }, pushName: "Você" } },
+        { key: { id: "b", fromMe: false, remoteJid: "777@lid" }, pushName: "Liliam" },
+      ],
+      numeros,
+      nomes,
+    );
+    expect(numeros.get("955@lid")).toBe("554799436907");
+    expect(nomes.get("777@lid")).toBe("Liliam");
+    expect(nomes.has("955@lid")).toBe(false);
+    const r = parseMensagens({ messages: { records: [{ key: { id: "x" }, message: { conversation: "1" }, messageTimestamp: 1 }, { key: { id: "x" }, message: { conversation: "1" }, messageTimestamp: 1 }] } });
+    expect(r).toHaveLength(1);
   });
 });

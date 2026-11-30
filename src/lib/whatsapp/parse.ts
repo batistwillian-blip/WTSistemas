@@ -95,6 +95,28 @@ function numeroDaConversa(c: Obj): string {
   return "";
 }
 
+/**
+ * Aprende o número verdadeiro de conversas com número escondido (@lid): as mensagens recentes
+ * trazem o número em key.remoteJidAlt; as antigas, do histórico, não. Aceita lista de conversas,
+ * lista de mensagens ou o formato paginado { messages: { records } }.
+ */
+export function aprendeNumeros(raw: unknown, mapa: Map<string, string>, nomes?: Map<string, string>): void {
+  const r = obj(raw);
+  const itens = Array.isArray(raw) ? raw : Array.isArray(obj(r.messages).records) ? (obj(r.messages).records as unknown[]) : [];
+  for (const it of itens) {
+    const o = obj(it);
+    for (const m of [o, obj(o.lastMessage)]) {
+      const key = obj(m.key);
+      const jid = str(key.remoteJid);
+      const n = numeroDoJid(key.remoteJidAlt) || numeroDoJid(key.senderPn);
+      if (jid.endsWith("@lid") && n) mapa.set(jid, n);
+      // Nome que o próprio lead usa no WhatsApp (só das mensagens dele, não das nossas).
+      const nome = key.fromMe === false ? nomeValido(str(m.pushName), jid) : "";
+      if (nomes && jid && nome) nomes.set(jid, nome);
+    }
+  }
+}
+
 /** Agenda do WhatsApp: nome (pushName) e, quando houver, o número de cada jid. */
 export type Contato = { nome: string; numero: string };
 export function parseContatos(raw: unknown): Map<string, Contato> {
@@ -151,9 +173,11 @@ export function parseConversas(raw: unknown, contatos?: Map<string, Contato>): C
 export function parseMensagens(raw: unknown): Mensagem[] {
   const r = obj(raw);
   const recs = Array.isArray(raw) ? raw : Array.isArray(obj(r.messages).records) ? (obj(r.messages).records as unknown[]) : [];
+  // A mesma mensagem às vezes vem duas vezes (histórico + tempo real): fica uma só.
+  const vistos = new Set<string>();
   return recs
     .map(parseMensagem)
-    .filter((m): m is Mensagem => m !== null)
+    .filter((m): m is Mensagem => m !== null && !vistos.has(m.id) && Boolean(vistos.add(m.id)))
     .sort((a, b) => String(a.em ?? "").localeCompare(String(b.em ?? "")));
 }
 

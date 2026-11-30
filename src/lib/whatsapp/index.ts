@@ -1,6 +1,10 @@
 // Ligação do portal com o WhatsApp comercial pela Evolution API (roda no nosso Easypanel).
 // A chave fica só no servidor; o navegador conversa com o portal, nunca direto com a Evolution.
-import { parseContatos, parseConversas, parseMensagens, type Contato, type Conversa, type Mensagem } from "./parse";
+import { aprendeNumeros, parseContatos, parseConversas, parseMensagens, type Contato, type Conversa, type Mensagem } from "./parse";
+
+// Número verdadeiro das conversas com número escondido (@lid), aprendido das mensagens que passam.
+const numeroDoLid = new Map<string, string>();
+const nomeDoJid = new Map<string, string>();
 
 const BASE = (process.env.EVOLUTION_URL || "").replace(/\/+$/, "");
 const CHAVE = process.env.EVOLUTION_CHAVE || "";
@@ -88,7 +92,13 @@ async function agendaWhats(): Promise<Map<string, Contato>> {
 }
 
 export async function conversasWhats(): Promise<Conversa[]> {
-  const [chats, contatos] = await Promise.all([evo(`/chat/findChats/${inst}`, { method: "POST", body: {} }), agendaWhats()]);
+  const [chats, agenda] = await Promise.all([evo(`/chat/findChats/${inst}`, { method: "POST", body: {} }), agendaWhats()]);
+  aprendeNumeros(chats, numeroDoLid, nomeDoJid);
+  const contatos = new Map(agenda);
+  for (const jid of new Set([...numeroDoLid.keys(), ...nomeDoJid.keys()])) {
+    const a = agenda.get(jid);
+    contatos.set(jid, { nome: a?.nome || nomeDoJid.get(jid) || "", numero: numeroDoLid.get(jid) || a?.numero || "" });
+  }
   return parseConversas(chats, contatos);
 }
 
@@ -112,7 +122,9 @@ export async function diagnosticoWhats() {
 }
 
 export async function mensagensWhats(jid: string): Promise<Mensagem[]> {
-  return parseMensagens(await evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 80 } }));
+  const r = await evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 80 } });
+  aprendeNumeros(r, numeroDoLid, nomeDoJid);
+  return parseMensagens(r);
 }
 
 export async function enviarWhats(numero: string, texto: string) {
