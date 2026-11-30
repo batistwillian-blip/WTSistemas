@@ -1,10 +1,94 @@
 // Ligação do portal com o WhatsApp comercial pela Evolution API (roda no nosso Easypanel).
 // A chave fica só no servidor; o navegador conversa com o portal, nunca direto com a Evolution.
+import { inArray, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { whatsappLids } from "@/db/schema";
 import { aprendeNumeros, parseContatos, parseConversas, parseMensagens, type Contato, type Conversa, type Mensagem } from "./parse";
 
 // Número verdadeiro das conversas com número escondido (@lid), aprendido das mensagens que passam.
+// Fica em memória para ser rápido e no banco (whatsapp_lids) para não se perder a cada publicação.
 const numeroDoLid = new Map<string, string>();
 const nomeDoJid = new Map<string, string>();
+const procurado = new Map<string, number>(); // quando cada conversa escondida foi vasculhada
+let carregado: Promise<void> | null = null;
+
+function carregaDoBanco() {
+  carregado ??= db
+    .select()
+    .from(whatsappLids)
+    .then((rows) => {
+      for (const r of rows) {
+        if (r.numero && !numeroDoLid.has(r.lid)) numeroDoLid.set(r.lid, r.numero);
+        if (r.nome && !nomeDoJid.has(r.lid)) nomeDoJid.set(r.lid, r.nome);
+        if (r.procuradoEm) procurado.set(r.lid, r.procuradoEm.getTime());
+      }
+    })
+    .catch((e) => {
+      console.error("WhatsApp: não consegui ler os números guardados:", e);
+      carregado = null;
+    });
+  return carregado;
+}
+
+/** Aprende números/nomes do que veio da Evolution e grava no banco só o que mudou. */
+async function aprende(raw: unknown) {
+  await carregaDoBanco();
+  const antesN = new Map(numeroDoLid);
+  const antesNome = new Map(nomeDoJid);
+  aprendeNumeros(raw, numeroDoLid, nomeDoJid);
+  const mudou = new Set<string>();
+  for (const [k, v] of numeroDoLid) if (antesN.get(k) !== v) mudou.add(k);
+  for (const [k, v] of nomeDoJid) if (k.endsWith("@lid") && antesNome.get(k) !== v) mudou.add(k);
+  if (!mudou.size) return;
+  const linhas = [...mudou].map((lid) => ({ lid, numero: numeroDoLid.get(lid) ?? null, nome: nomeDoJid.get(lid) ?? null, atualizadoEm: new Date() }));
+  await db
+    .insert(whatsappLids)
+    .values(linhas)
+    .onConflictDoUpdate({
+      target: whatsappLids.lid,
+      set: { numero: sql`coalesce(excluded.numero, ${whatsappLids.numero})`, nome: sql`coalesce(excluded.nome, ${whatsappLids.nome})`, atualizadoEm: sql`now()` },
+    })
+    .catch((e) => console.error("WhatsApp: não consegui guardar os números:", e));
+}
+
+// Busca em segundo plano: a cada 30 s vasculha até 8 conversas antigas com número escondido,
+// procurando nas últimas mensagens alguma que traga o número. Cada uma é revista no máximo 1 vez por dia.
+let ultimaBusca = 0;
+function buscaEmSegundoPlano(chats: unknown) {
+  if (Date.now() - ultimaBusca < 30_000) return;
+  ultimaBusca = Date.now();
+  const lista = (Array.isArray(chats) ? chats : []) as Record<string, unknown>[];
+  const dia = 24 * 60 * 60 * 1000;
+  const fila = lista
+    .map((c) => String(c?.remoteJid || ""))
+    .filter((j) => j.endsWith("@lid") && !numeroDoLid.has(j) && Date.now() - (procurado.get(j) ?? 0) > dia)
+    .slice(0, 8);
+  if (!fila.length) return;
+  void (async () => {
+    for (const jid of fila) {
+      try {
+        const r = await evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 200 } });
+        await aprende(r);
+      } catch (e) {
+        console.error("WhatsApp: busca do número falhou em", jid, e);
+      }
+      procurado.set(jid, Date.now());
+    }
+    await db
+      .insert(whatsappLids)
+      .values(fila.map((lid) => ({ lid, procuradoEm: new Date() })))
+      .onConflictDoUpdate({ target: whatsappLids.lid, set: { procuradoEm: sql`now()` } })
+      .catch((e) => console.error("WhatsApp: não consegui marcar a busca:", e));
+  })();
+}
+
+/** Quantas conversas escondidas já têm número (para o administrador acompanhar a busca). */
+export async function progressoNumeros(jids: string[]) {
+  await carregaDoBanco();
+  const lids = jids.filter((j) => j.endsWith("@lid"));
+  const conhecidos = lids.length ? await db.select({ lid: whatsappLids.lid }).from(whatsappLids).where(inArray(whatsappLids.lid, lids)) : [];
+  return { escondidas: lids.length, comNumero: lids.filter((j) => numeroDoLid.has(j)).length, vasculhadas: lids.filter((j) => procurado.has(j)).length, noBanco: conhecidos.length };
+}
 
 const BASE = (process.env.EVOLUTION_URL || "").replace(/\/+$/, "");
 const CHAVE = process.env.EVOLUTION_CHAVE || "";
@@ -93,7 +177,8 @@ async function agendaWhats(): Promise<Map<string, Contato>> {
 
 export async function conversasWhats(): Promise<Conversa[]> {
   const [chats, agenda] = await Promise.all([evo(`/chat/findChats/${inst}`, { method: "POST", body: {} }), agendaWhats()]);
-  aprendeNumeros(chats, numeroDoLid, nomeDoJid);
+  await aprende(chats);
+  buscaEmSegundoPlano(chats);
   const contatos = new Map(agenda);
   for (const jid of new Set([...numeroDoLid.keys(), ...nomeDoJid.keys()])) {
     const a = agenda.get(jid);
@@ -118,12 +203,13 @@ export async function diagnosticoWhats() {
     jid ? evo(`/chat/findContacts/${inst}`, { method: "POST", body: { where: { remoteJid: jid } } }).catch((e: Error) => e.message) : null,
     jid ? evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 4 } }).catch((e: Error) => e.message) : null,
   ]);
-  return { total: chats.length, comLid: chats.filter((c) => String((c as Record<string, unknown>)?.remoteJid || "").endsWith("@lid")).length, exemplosLid: corta(lid), exemplosNumero: corta(pn), contatoDoPrimeiroLid: corta(contatos), mensagensDoPrimeiroLid: corta(msgs) };
+  const progresso = await progressoNumeros(chats.map((c) => String((c as Record<string, unknown>)?.remoteJid || "")));
+  return { total: chats.length, progresso, comLid: chats.filter((c) => String((c as Record<string, unknown>)?.remoteJid || "").endsWith("@lid")).length, exemplosLid: corta(lid), exemplosNumero: corta(pn), contatoDoPrimeiroLid: corta(contatos), mensagensDoPrimeiroLid: corta(msgs) };
 }
 
 export async function mensagensWhats(jid: string): Promise<Mensagem[]> {
   const r = await evo(`/chat/findMessages/${inst}`, { method: "POST", body: { where: { key: { remoteJid: jid } }, page: 1, offset: 80 } });
-  aprendeNumeros(r, numeroDoLid, nomeDoJid);
+  await aprende(r);
   return parseMensagens(r);
 }
 

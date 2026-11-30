@@ -120,6 +120,13 @@
       "when": 1794518400000,
       "tag": "0016_permissoes_aura",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796052458730,
+      "tag": "0017_whatsapp_lids",
+      "breakpoints": true
     }
   ]
 }

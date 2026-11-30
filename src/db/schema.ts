@@ -405,3 +405,15 @@ export const budgets = pgTable(
   },
   (t) => [primaryKey({ columns: [t.companyId, t.categoryId] })],
 );
+
+/**
+ * Número verdadeiro de conversas do WhatsApp em que o número vem escondido (@lid).
+ * A Central aprende das mensagens que passam e guarda aqui, para não perder a cada publicação.
+ */
+export const whatsappLids = pgTable("whatsapp_lids", {
+  lid: text("lid").primaryKey(),
+  numero: text("numero"),
+  nome: text("nome"),
+  procuradoEm: timestamp("procurado_em", { withTimezone: true }),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+});
