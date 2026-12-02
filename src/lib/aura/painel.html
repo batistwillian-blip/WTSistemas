@@ -125,7 +125,23 @@ td .nv{margin-bottom:6px}
 .msg.l{background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
-body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{display:none!important}.cv-atalhos{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.cv-atalhos .btn{padding:8px 12px;font-size:12.5px}
+body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{display:none!important}
+/* Aba Conversas no computador: como o WhatsApp Web, a tela não rola; só a lista e a conversa rolam,
+   e a caixa de escrever fica sempre embaixo, em qualquer altura de tela (notebook de 14" incluso). */
+@media(min-width:701px){
+ body[data-vis="c"]{height:100dvh;overflow:hidden}
+ body[data-vis="c"] #app{height:100dvh;display:flex;flex-direction:column}
+ body[data-vis="c"] header{position:relative;flex:none;padding-top:8px;padding-bottom:8px;row-gap:8px}
+ body[data-vis="c"] header .brand small,body[data-vis="c"] header .live{display:none}
+ body[data-vis="c"] main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:10px;padding-bottom:10px}
+ body[data-vis="c"] main>.insts{flex:none}
+ body[data-vis="c"] #ft{display:none}
+ body[data-vis="c"] #conversas{flex:1;min-height:0;display:flex!important;flex-direction:column}
+ body[data-vis="c"] .cv-bar{flex:none;margin-bottom:8px}
+ body[data-vis="c"] #cvCon{flex:none;overflow-y:auto;max-height:100%}
+ body[data-vis="c"] .cv-w{flex:1;height:auto!important;min-height:0!important}
+ body[data-vis="c"] .cv-w[hidden]{display:none!important}
+}.cv-atalhos{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}.cv-atalhos .btn{padding:8px 12px;font-size:12.5px}
 .cv-trava{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--v) 14%,transparent);font-size:13px}.cv-trava[hidden]{display:none}.cv-trava span{flex:1;min-width:200px}
 .cv-aisug{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cv-sug-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cv-sug-h .btn{padding:6px 10px;font-size:12px}
 .cv-sug-dica{margin:0;font-size:12.5px;color:var(--warn)}.cv-sug-it{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--glass2);display:flex;flex-direction:column;gap:6px}.cv-sug-it b{font-size:11.5px;color:var(--v2);text-transform:uppercase;letter-spacing:.05em}.cv-sug-it p{margin:0;font-size:13px;white-space:pre-wrap}.cv-sug-it .btn{align-self:flex-start;padding:6px 10px;font-size:12px}.cv-ensina{font-size:12px;padding:7px 10px}
