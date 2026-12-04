@@ -9,6 +9,8 @@ export const ETAPAS = [
   "pix_enviado",
   "comprovante",
   "matriculado",
+  // Geladeira: lead que sumiu depois das tentativas da Aurora (lista para remarketing).
+  "reativacao",
   "perdido",
   // Quem já é aluno e chamou no comercial por engano: sai do funil e não conta como perda.
   "ja_aluno",

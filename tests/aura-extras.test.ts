@@ -41,7 +41,8 @@ describe("parseLead", () => {
 
 describe("parseNivel", () => {
   it("aceita só os cinco níveis", () => {
-    expect(parseNivel({ numero: "+55 47 99999-0000", nivel: "pos" })).toEqual({ numero: "5547999990000", nivel: "pos" });
+    expect(parseNivel({ numero: "+55 47 99999-0000", nivel: "pos" })).toEqual({ numero: "5547999990000", categoria: "pos" });
+    expect(parseNivel({ numero: "5547999990000", categoria: "aluno" })).toEqual({ numero: "5547999990000", categoria: "aluno" });
     expect(parseNivel({ numero: "1", nivel: "doutorado" })).toBeNull();
     expect(parseNivel({ numero: "", nivel: "eja" })).toBeNull();
   });

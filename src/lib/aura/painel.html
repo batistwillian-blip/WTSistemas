@@ -101,6 +101,9 @@ a{color:#C4A8FF}
 .col h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--cc,var(--v))}
 .kc{background:#1A1238;border:1px solid rgba(163,123,255,.14);border-left:3px solid var(--ic,var(--v2));border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:grab;transition:transform .15s,border-color .15s}
 .kc:hover{transform:translateY(-2px);border-color:rgba(163,123,255,.5)}
+.kb-fil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.kb-fil button{border:1px solid color-mix(in srgb,var(--nc) 50%,transparent);background:none;color:var(--muted);border-radius:999px;padding:5px 12px;font:600 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}.kb-fil button.on{background:color-mix(in srgb,var(--nc) 22%,transparent);color:var(--ink);border-color:var(--nc)}.kb-fil b{opacity:.7}
+.col.fora{opacity:.92;border-style:dashed}.col-nota{margin:-4px 4px 10px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}.col-nota .btn{padding:6px 10px;font-size:12px;align-self:flex-start}.col.travada.over{outline:2px dashed var(--bad)}
+.espera{font-weight:700}.espera.amarelo{color:var(--warn)}.espera.vermelho{color:var(--bad)}
 .kc.amarelo{border-color:rgba(255,181,71,.6)}.kc.vermelho{border-color:rgba(255,122,150,.7)}
 .nv{position:relative;display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:1;padding:4px 9px;border-radius:999px;color:var(--nc);background:color-mix(in srgb,var(--nc) 15%,transparent);border:1px solid color-mix(in srgb,var(--nc) 55%,transparent);margin:0 0 8px;white-space:nowrap}
 .nv.sug{border-style:dashed}
@@ -213,9 +216,11 @@ footer{color:var(--muted2);text-align:center;font-size:12px;padding:6px 0 30px}
 <div id="app"></div>
 <script>
 const D = __DATA__;
-const ETAPAS=['novo','qualificando','valor_apresentado','documentos','aguardando_thalia','pix_enviado','comprovante','matriculado','perdido'];
-const NOMES={ja_aluno:'Já é aluno',novo:'Novo',qualificando:'Qualificando',valor_apresentado:'Valor apresentado',documentos:'Documentos',aguardando_thalia:'Com a Thalia',pix_enviado:'Pix enviado',comprovante:'Comprovante recebido',matriculado:'Matriculado',perdido:'Perdido'};
-const CORES={novo:'#94a3b8',qualificando:'#3d8bff',valor_apresentado:'#60a5fa',documentos:'#a78bfa',aguardando_thalia:'#fbbf24',pix_enviado:'#ff7a1a',comprovante:'#2dd4bf',matriculado:'#34d399',perdido:'#f87171'};
+// Chaves internas (as mesmas da API e do n8n). A "reativacao" é a geladeira: fica fora da sequência principal.
+const ETAPAS=['novo','qualificando','valor_apresentado','documentos','aguardando_thalia','pix_enviado','comprovante','matriculado','reativacao','perdido'];
+const FORA_DO_FUNIL=['reativacao','perdido'];
+const NOMES={ja_aluno:'Já é aluno',novo:'Novo',qualificando:'Em conversa',valor_apresentado:'Proposta',documentos:'Fechamento',aguardando_thalia:'Com a Thalia',pix_enviado:'Pix enviado',comprovante:'Comprovante',matriculado:'Matriculado',reativacao:'Reativação',perdido:'Perdido'};
+const CORES={novo:'#94a3b8',qualificando:'#3d8bff',valor_apresentado:'#60a5fa',documentos:'#a78bfa',aguardando_thalia:'#fbbf24',pix_enviado:'#ff7a1a',comprovante:'#2dd4bf',matriculado:'#34d399',reativacao:'#7dd3fc',perdido:'#f87171'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dt=s=>{if(!s)return null;const d=new Date(s);return isNaN(d)?null:d};
@@ -238,7 +243,7 @@ $('#app').innerHTML=`
   <section class="insts" id="insts" role="tablist" aria-label="Instituição"></section>
   <section class="metas" id="meta"></section>
   <section class="kpis" id="kpis"></section>
-  <section id="kanban" style="display:none"><div class="kb-nav" id="kbn"><button type="button" id="kbe" title="Rolar para a esquerda">◀</button><div class="kb-top" id="kbt"><div id="kbtw"></div></div><button type="button" id="kbd" title="Rolar para a direita">▶</button></div><div class="kb" id="kb"></div><p class="muted" style="margin:6px 2px">${D.podeMover?'Arraste o card ou clique nele e use "Mover para".':'Seu acesso é só de consulta: clique no card para ver os detalhes.'} Matriculado é sempre confirmado por uma pessoa.</p></section>
+  <section id="kanban" style="display:none"><div class="kb-fil" id="kbFil" role="tablist" aria-label="Categoria"></div><div class="kb-nav" id="kbn"><button type="button" id="kbe" title="Rolar para a esquerda">◀</button><div class="kb-top" id="kbt"><div id="kbtw"></div></div><button type="button" id="kbd" title="Rolar para a direita">▶</button></div><div class="kb" id="kb"></div><p class="muted" style="margin:6px 2px">${D.podeMover?'Arraste o card ou clique nele e use "Mover para".':'Seu acesso é só de consulta: clique no card para ver os detalhes.'} Matriculado é sempre confirmado por uma pessoa.</p></section>
   <section id="conversas" style="display:none">
     <div class="cv-bar"><span class="cv-st" id="cvSt">Verificando o WhatsApp…</span><span class="cv-atalhos">${D.podeEnsinar?'<button type="button" class="btn ghost" onclick="document.getElementById(\'cxBi\')&&document.getElementById(\'cxBi\').click()">Ensinar a Aurora</button>':''}${D.podeLead?'<button type="button" class="btn ghost" onclick="document.getElementById(\'cxBl\')&&document.getElementById(\'cxBl\').click()">＋ Adicionar lead</button>':''}</span><span class="cv-aviso" id="cvAviso" role="status" hidden></span>${D.ehAdmin?'<button type="button" class="btn ghost" id="cvDesl" hidden>Desconectar o número</button>':''}</div>
     <div id="cvCon"></div>
@@ -296,23 +301,28 @@ const ini=()=>{if(perDe)return perDe;if(!dias)return new Date(0);if(dias===1)ret
 const noPer=s=>{const d=dt(s);return d&&d>=ini()&&(!perAte||d<perAte)};
 let todos=D.leads.filter(l=>l.numero&&!D.teste.includes(l.numero));
 // Quem já é aluno e chamou no comercial fica fora do funil, das métricas e da meta; aparece só na lista própria.
-const ehAluno=l=>l.etapa==='ja_aluno';
+const ehAluno=l=>l.etapa==='ja_aluno'||l.categoria==='aluno';
 let leads=todos.filter(l=>!ehAluno(l));
 let porNum=Object.fromEntries(todos.map(l=>[l.numero,l]));
 const nomeDe=n=>(porNum[n]&&porNum[n].nome)||n;
 const conta=(arr,f)=>{const m={};arr.forEach(x=>{const k=(f(x)||'').toString().trim()||'(não informado)';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 const bars=(el,pares,max=8,cores)=>{const top=pares.slice(0,max);const mx=Math.max(1,...top.map(p=>p[1]));$(el).innerHTML=top.length?top.map(([k,n],i)=>`<div class="bar"><div class="k" title="${esc(k)}">${esc(k)}</div><div class="t"><div class="f" style="width:0;${cores?`background:${cores[i]};box-shadow:0 0 12px ${cores[i]}`:''}" data-w="${n/mx*100}"></div></div><div class="n">${n}</div></div>`).join(''):'<div class="empty">Sem dados no período</div>';requestAnimationFrame(()=>$(el).querySelectorAll('.f').forEach(f=>f.style.width=f.dataset.w+'%'))};
 const etapaDe=l=>l.etapa||'novo';
-const NIVEL={eja:['EJA','#2dd4bf'],tecnico:['TÉCNICO-CEFE','#fbbf24'],graduacao:['GRADUAÇÃO','#3d8bff'],pos:['PÓS-GRADUAÇÃO','#ff7a1a'],mestrado:['MESTRADO','#f472b6']};
+// Categoria do lead: etiqueta e cor. "aluno" é atendimento (fora do funil de vendas).
+const NIVEL={graduacao:['Graduação','#3d8bff'],pos:['Pós','#a78bfa'],eja:['EJA','#ff9a3d'],tecnico:['Técnico','#34d399'],mestrado:['Mestrado','#8a94a8']};
+const CATEG={...NIVEL,aluno:['Aluno','#a3a3a3']};
+const catGravada=l=>CATEG[l.categoria]?l.categoria:(NIVEL[l.nivel]?l.nivel:'');
 // Nível gravado no lead; sem ele, um palpite pelo curso de interesse (borda tracejada até alguém confirmar na ficha).
-const nivelDe=l=>{if(NIVEL[l.nivel])return l.nivel;const c=((l.curso_interesse||'')+' '+(l.curso_matriculado||'')).toLowerCase();if(/mestrad/.test(c))return 'mestrado';if(/p[óo]s|mba|especializa/.test(c))return 'pos';if(/\beja\b|ensino m[ée]dio|supletivo|fundamental/.test(c))return 'eja';if(/t[ée]cnic|\btti\b|guia tur/.test(c))return 'tecnico';return 'graduacao'};
+const nivelDe=l=>{if(NIVEL[l.categoria])return l.categoria;if(NIVEL[l.nivel])return l.nivel;const c=((l.curso_interesse||'')+' '+(l.curso_matriculado||'')).toLowerCase();if(/mestrad/.test(c))return 'mestrado';if(/p[óo]s|mba|especializa/.test(c))return 'pos';if(/\beja\b|ensino m[ée]dio|supletivo|fundamental/.test(c))return 'eja';if(/t[ée]cnic|\btti\b|guia tur/.test(c))return 'tecnico';return 'graduacao'};
 // Instituição de cada lead, pelo nível: CEFE Educa (EJA e técnico), UNIFAEL (graduação e pós) e AGTU (mestrado).
 const INST={unifael:['UNIFAEL','#8FA8FF','graduação e pós'],cefe:['CEFE Educa','#FFB547','EJA e técnico'],agtu:['AGTU','#FF7AB8','mestrado']};
 const NIVEL_INST={eja:'cefe',tecnico:'cefe',graduacao:'unifael',pos:'unifael',mestrado:'agtu'};
 const instDe=l=>NIVEL_INST[nivelDe(l)]||'unifael';
 let inst=(()=>{try{const v=localStorage.getItem('aura-inst');return v&&(v==='todas'||INST[v])?v:'todas'}catch(e){return 'todas'}})();
 const daInst=l=>inst==='todas'||instDe(l)===inst;
-const tag=l=>{const k=nivelDe(l);return `<span class="nv${l.nivel?'':' sug'}" style="--nc:${NIVEL[k][1]}" title="${l.nivel?'':'Sugerido pelo curso. Confirme na ficha do lead.'}">${NIVEL[k][0]}</span>`};
+let catKb=(()=>{try{const v=localStorage.getItem('aura-cat');return v&&NIVEL[v]?v:''}catch(e){return ''}})();
+const daCat=l=>!catKb||nivelDe(l)===catKb;
+const tag=l=>{const k=l.categoria==='aluno'?'aluno':nivelDe(l),g=catGravada(l);return `<span class="nv${g?'':' sug'}" style="--nc:${CATEG[k][1]}" title="${g?'Categoria do lead':'Sugerido pelo curso. Confirme na ficha do lead.'}">${CATEG[k][0]}</span>`};
 const fmtD=s=>String(s).split('-').reverse().join('/');
 // Um cartão de meta por instituição (a escolhida, ou as três em "Todas").
 function meta(){
@@ -345,8 +355,8 @@ function abas(){
 }
 window.nivel=async function(n,v){
   if(!D.podeMover)return;const l=porNum[n];if(!l)return;
-  try{const r=await fetch('/aura/nivel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({numero:n,nivel:v})});const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro');
-    l.nivel=v;render();abrir(n);if(j.teste)alert('Versão de teste: o nível não foi gravado de verdade.')}
+  try{const r=await fetch('/aura/nivel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({numero:n,categoria:v})});const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro');
+    l.categoria=v;if(v!=='aluno')l.nivel=v;render();abrir(n);if(j.teste)alert('Versão de teste: a categoria não foi gravada de verdade.')}
   catch(e){alert('Não consegui salvar o nível: '+e.message)}
 };
 const temp=l=>{const m=String(l.perfil||'').match(/temperatura:?\s*(quente|morn[oa]|fri[oa])/i);return m?m[1].toLowerCase().replace(/a$/,'o'):''};
@@ -395,9 +405,9 @@ function render(){
   const repasses=leads.filter(l=>noPer(l.repassado_em)).length;
   $('#aist').innerHTML=[[respHoje,'respostas enviadas'],[conversando.length,'conversando agora'],[repasses,'repassados para a Thalia'],[quentes,'leads quentes']].map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
   // Funil acumulado: quantos dos leads do período chegaram a cada etapa (perdidos contam só na entrada).
-  const ORD=ETAPAS.filter(e=>e!=='perdido'),base=dias?novos:leads;
+  const ORD=ETAPAS.filter(e=>!FORA_DO_FUNIL.includes(e)),base=dias?novos:leads;
   const idx=l=>ORD.indexOf(etapaDe(l));
-  const chegou=ORD.map((e,i)=>base.filter(l=>etapaDe(l)!=='perdido'?idx(l)>=i:i===0).length);
+  const chegou=ORD.map((e,i)=>base.filter(l=>!FORA_DO_FUNIL.includes(etapaDe(l))?idx(l)>=i:i===0).length);
   const mx=Math.max(1,chegou[0]);
   $('#funilSub').textContent=(inst==='todas'?'todas as instituições':INST[inst][0])+' · '+(dias?'leads do período':'todos os leads');
   $('#funil').innerHTML=chegou[0]?ORD.map((e,i)=>{const t=i?Math.round(chegou[i]/Math.max(1,chegou[i-1])*100):null;
@@ -444,14 +454,27 @@ function rolaArrasto(){if(!arrasto)return;if(arrasto.v){const kb=$('#kb');kb.scr
 document.addEventListener('dragover',ev=>{if(!arrasto)return;const r=$('#kb').getBoundingClientRect(),z=110;
   arrasto.v=ev.clientX<r.left+z?-Math.ceil((r.left+z-ev.clientX)/5):ev.clientX>r.right-z?Math.ceil((ev.clientX-(r.right-z))/5):0});
 document.addEventListener('drop',()=>{arrasto=null});
+// Tempo esperando a Thalia: desde o repasse (ou desde que entrou na etapa). Até 1h normal, 1-2h amarelo, mais de 2h vermelho.
+function esperaThalia(l){const d=dt(l.repassado_em||l.etapa_em||l.atualizado_em);return d?Math.max(0,Math.round((Date.now()-d.getTime())/6e4)):0}
+function filtroCat(){const base=leads,opts=[['','Todas']].concat(Object.keys(NIVEL).map(k=>[k,NIVEL[k][0]]));
+  $('#kbFil').innerHTML=opts.map(([k,t])=>`<button type="button" data-c="${k}" class="${k===catKb?'on':''}" style="--nc:${k?NIVEL[k][1]:'var(--v2)'}">${t} <b>${base.filter(l=>!k||nivelDe(l)===k).length}</b></button>`).join('');
+  $('#kbFil').querySelectorAll('button').forEach(b=>b.onclick=()=>{catKb=b.dataset.c;try{localStorage.setItem('aura-cat',catKb)}catch(e){}kanban()})}
+// Exporta a coluna Reativação (para remarketing): nome, número, categoria, curso e data da última conversa.
+window.exportaReativacao=function(){const ls=leads.filter(l=>etapaDe(l)==='reativacao'&&daCat(l));
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const ult=l=>{const d=dt(l.ultima_msg_aurora_em||l.atualizado_em);return d?d.toLocaleString('pt-BR',{timeZone:TZ}):''};
+  const linhas=[['nome','numero','categoria','curso_interesse','ultima_conversa']].concat(ls.map(l=>[l.nome||'',l.numero,(CATEG[l.categoria]||NIVEL[nivelDe(l)])[0],l.curso_interesse||'',ult(l)]));
+  const csv='\ufeff'+linhas.map(x=>x.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='reativacao-'+ymd(new Date())+(catKb?'-'+catKb:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function kanban(){
-  const lista=leads.filter(l=>{const e=etapaDe(l);return (e==='matriculado'||e==='perdido')?(!dias||noPer(l.resultado_em||l.atualizado_em)):true});
+  filtroCat();
+  const lista=leads.filter(l=>{if(!daCat(l))return false;const e=etapaDe(l);return (e==='matriculado'||e==='perdido')?(!dias||noPer(l.resultado_em||l.atualizado_em)):true});
   $('#kb').innerHTML=ETAPAS.map(e=>{const cs=lista.filter(l=>etapaDe(l)===e).sort((a,b)=>minDesde(b)-minDesde(a));
-    return `<div class="col" data-e="${e}" style="--cc:${CORES[e]}"><h3><span><i></i>${NOMES[e]}</span><span class="pill">${cs.length}</span></h3>${cs.map(l=>{const m=minDesde(l);const urg=['aguardando_thalia','pix_enviado','comprovante'].includes(e);const cor=urg&&m>=30?'vermelho':urg&&m>=10?'amarelo':'';
-      return `<div class="kc ${cor}" draggable="${D.podeMover}" data-n="${esc(l.numero)}" style="--ic:${INST[instDe(l)][1]}" title="${esc(INST[instDe(l)][0])}">${tag(l)}<b>${esc(l.nome||l.numero)}</b><div class="muted">${esc(l.curso_interesse||'-')} · ${esc(l.cidade||'-')}</div><div class="muted by">${tempo(m)} na etapa${l.movido_por?' · '+esc(l.movido_por):''}${temp(l)==='quente'?' · <span class="pill p-quente">quente</span>':''}</div></div>`}).join('')}</div>`}).join('');
+    const trava=e==='matriculado'&&!D.podeMatricular;
+    return `<div class="col${FORA_DO_FUNIL.includes(e)?' fora':''}${trava?' travada':''}" data-e="${e}" style="--cc:${CORES[e]}"><h3><span><i></i>${NOMES[e]}</span><span class="pill">${cs.length}</span></h3>${e==='reativacao'?`<p class="col-nota">Leads que sumiram depois das tentativas da Aurora. ${cs.length?'<button type="button" class="btn ghost" onclick="exportaReativacao()">⬇ Exportar lista (CSV)</button>':''}</p>`:''}${trava?'<p class="col-nota">🔒 Só a Thalia marca matrícula</p>':''}${cs.map(l=>{const m=minDesde(l);const espT=e==='aguardando_thalia'?esperaThalia(l):0;const urg=['pix_enviado','comprovante'].includes(e);const cor=e==='aguardando_thalia'?(espT>=120?'vermelho':espT>=60?'amarelo':''):urg&&m>=30?'vermelho':urg&&m>=10?'amarelo':'';
+      return `<div class="kc ${cor}" draggable="${D.podeMover}" data-n="${esc(l.numero)}" style="--ic:${INST[instDe(l)][1]}" title="${esc(INST[instDe(l)][0])}">${tag(l)}<b>${esc(l.nome||l.numero)}</b><div class="muted">${esc(l.curso_interesse||'-')} · ${esc(l.cidade||'-')}</div><div class="muted by">${e==='aguardando_thalia'?`<span class="espera ${cor}">⏱ esperando há ${espT<60?espT+' min':Math.floor(espT/60)+'h'+String(espT%60).padStart(2,'0')}</span>`:tempo(m)+' na etapa'}${l.movido_por?' · '+esc(l.movido_por):''}${temp(l)==='quente'?' · <span class="pill p-quente">quente</span>':''}</div></div>`}).join('')}</div>`}).join('');
   document.querySelectorAll('.kc').forEach(c=>{c.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',c.dataset.n);arrasto={v:0};requestAnimationFrame(rolaArrasto)};c.ondragend=()=>{arrasto=null};c.onclick=()=>abrir(c.dataset.n)});
   barraKb();
-  document.querySelectorAll('.col').forEach(col=>{col.ondragover=ev=>{ev.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');col.ondrop=ev=>{ev.preventDefault();col.classList.remove('over');mover(ev.dataTransfer.getData('text/plain'),col.dataset.e)}});
+  document.querySelectorAll('.col').forEach(col=>{col.ondragover=ev=>{ev.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');col.ondrop=ev=>{ev.preventDefault();col.classList.remove('over');if(col.dataset.e==='matriculado'&&!D.podeMatricular){alert('Só a Thalia marca matrícula.');return}mover(ev.dataTransfer.getData('text/plain'),col.dataset.e)}});
 }
 function abrir(n){
   const l=porNum[n]||{};
@@ -461,7 +484,7 @@ function abrir(n){
   <p class="muted mono" style="margin:0 0 10px">${esc(n)} · <a href="https://wa.me/${esc(n)}" target="_blank">WhatsApp ↗</a></p>
   ${D.whatsLigado?`<p style="margin:0 0 10px"><button type="button" class="btn" onclick="cvConversar('${esc(n)}')">💬 Abrir conversa na Central</button></p>`:''}
   <div>${tag(l)}</div>
-  ${D.podeMover?`<div class="mv"><select id="nvp">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${k===nivelDe(l)?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select><button class="btn" onclick="nivel('${esc(n)}',document.getElementById('nvp').value)">${l.nivel?'Trocar nível':'Confirmar nível'}</button></div>`:''}
+  ${D.podeMover?`<div class="mv"><select id="nvp" aria-label="Categoria do lead">${Object.keys(CATEG).map(k=>`<option value="${k}" ${k===(l.categoria==='aluno'?'aluno':nivelDe(l))?'selected':''}>${CATEG[k][0]}</option>`).join('')}</select><button class="btn" onclick="nivel('${esc(n)}',document.getElementById('nvp').value)">${catGravada(l)?'Mudar categoria':'Confirmar categoria'}</button></div>`:''}
   ${D.podeMover?(ehAluno(l)?`<div class="mv"><span class="pill">🎓 Marcado como já é aluno</span><button class="btn" onclick="mover('${esc(n)}','novo')">Era lead: voltar para o funil</button></div>`:`<div class="mv"><button class="btn ghost" onclick="jaAluno('${esc(n)}')">🎓 Já é aluno (tirar do funil)</button></div>`):''}
   <p><span class="pill p-${esc(etapaDe(l))}">${NOMES[etapaDe(l)]||''}</span> <span class="pill p-${esc(l.status)}">${esc(l.status||'')}</span> <span class="pill">${l.origem==='meta_ads'?'Meta'+(l.anuncio?': '+esc(l.anuncio):''):'Orgânico'}</span></p>
   <div class="card" style="margin:14px 0"><h2>📝 Resumo</h2><p style="margin:0 0 12px">${esc(l.resumo||'-')}</p><h2>🧠 Leitura de perfil</h2><p style="margin:0 0 10px">${esc(l.perfil||'-')}</p>
@@ -478,6 +501,7 @@ window.jaAluno=function(n){
 };
 window.mover=async function(n,para){
   if(!D.podeMover)return;
+  if(para==='matriculado'&&!D.podeMatricular){alert('Só a Thalia marca matrícula.');return}
   const l=porNum[n];if(!l||etapaDe(l)===para)return;
   let motivo='',curso='';
   if(para==='perdido'){motivo=prompt('Motivo da perda (ex.: preço, sem tempo, parou de responder, outra faculdade):','');if(motivo===null)return}
@@ -560,9 +584,9 @@ if(D.podeEnsinar||D.podeLead){
 <div><label>WhatsApp com DDD *</label><input id="cxT" inputmode="tel" placeholder="47 99999-9999" autocomplete="off"></div>
 <div><label>Cidade</label><input id="cxC" autocomplete="off"></div>
 <div class="f"><label>Curso de interesse</label><input id="cxCu" autocomplete="off"></div>
-<div><label>Nível</label><select id="cxNv">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${k===({cefe:'eja',agtu:'mestrado'}[inst]||'graduacao')?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select></div>
+<div><label>Categoria</label><select id="cxNv">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${k===({cefe:'eja',agtu:'mestrado'}[inst]||'graduacao')?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select></div>
 <div><label>Como chegou</label><select id="cxO">${opts(ORIG)}</select></div>
-<div><label>Etapa atual</label><select id="cxE">${opts(ETAPAS.filter(e=>e!=='perdido').map(e=>[e,NOMES[e]]))}</select></div>
+<div><label>Etapa atual</label><select id="cxE">${opts(ETAPAS.filter(e=>!FORA_DO_FUNIL.includes(e)).map(e=>[e,NOMES[e]]))}</select></div>
 <div class="f"><label>Observação</label><textarea id="cxOb" placeholder="Ex.: indicada pela aluna Maria, quer começar em janeiro"></textarea></div>
 <div><label>Quem inicia o atendimento</label><select id="cxIn"><option value="thalia">Thalia</option><option value="aurora">Aurora (chama agora no WhatsApp)</option></select></div>
 <div class="f" id="cxCw" style="display:none"><label>Explique para a Aurora como esse lead chegou *</label><textarea id="cxCx" placeholder="Ex.: chamou no número do acadêmico pedindo informações dos cursos / veio até o polo e pediu para chamar para ver os cursos"></textarea></div></div>
@@ -941,7 +965,7 @@ const TR={para:''};
 function cvTrAbre(){const c=cvAtual(),l=leadDe(c);if(!l)return;TR.para='';
   $('#cvTrSub').textContent=(l.nome||l.numero)+' · hoje: '+(NOMES[etapaDe(l)]||etapaDe(l));$('#cvTrO').value='';$('#cvTrErr').textContent='';
   const ini=etapaDe(l)==='aguardando_thalia'?'valor_apresentado':etapaDe(l);
-  $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
+  $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado','reativacao'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
   document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.classList.remove('on'));$('#cvTrEw').hidden=true;$('#cvTr').classList.add('on')}
 document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.onclick=()=>{TR.para=b.dataset.p;document.querySelectorAll('#cvTr .cv-esc button').forEach(x=>x.classList.toggle('on',x===b));$('#cvTrEw').hidden=TR.para!=='aurora';$('#cvTrO').focus()});
 $('#cvTrX').onclick=()=>$('#cvTr').classList.remove('on');

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { corrigeDatasDosLeads } from "./datas";
 import type { Movimento } from "./move";
-import type { Instrucao, Nivel, NovoLead } from "./extras";
+import type { Categoria, Instrucao, Nivel, NovoLead } from "./extras";
 
 export { ETAPAS, parseMove, type Etapa, type Movimento } from "./move";
 
@@ -20,7 +20,7 @@ export function auraConfigured() {
   return CHAVE.length >= 16;
 }
 
-export { NIVEIS, parseChat, parseInstrucao, parseLead, parseNivel, type Instrucao, type Nivel, type NovoLead } from "./extras";
+export { CATEGORIAS, NIVEIS, parseChat, parseInstrucao, parseLead, parseNivel, type Categoria, type Instrucao, type Nivel, type NovoLead } from "./extras";
 
 type Dados = { leads: unknown[]; conversas: unknown[]; movimentos: unknown[]; instrucoes: unknown[]; teste?: string[] };
 
@@ -57,12 +57,14 @@ export async function saveAuraInstrucao(i: Instrucao, autor: string): Promise<st
   return String(body.chave || "");
 }
 
-export async function setAuraNivel(numero: string, nivel: Nivel) {
-  await call("portal-aura-nivel", { method: "POST", body: JSON.stringify({ numero, nivel }) });
+/** Corrige a categoria do lead. Manda também "nivel" (o nome antigo) quando não é "aluno", para o n8n aceitar antes e depois da mudança. */
+export async function setAuraNivel(numero: string, categoria: Categoria) {
+  const nivel: Nivel | undefined = categoria === "aluno" ? undefined : categoria;
+  await call("portal-aura-nivel", { method: "POST", body: JSON.stringify({ numero, categoria, nivel }) });
 }
 
 export async function addAuraLead(l: NovoLead, por: string) {
-  await call("portal-aura-lead", { method: "POST", body: JSON.stringify({ ...l, por: por.slice(0, 30) }) });
+  await call("portal-aura-lead", { method: "POST", body: JSON.stringify({ ...l, categoria: l.nivel || "graduacao", por: por.slice(0, 30) }) });
 }
 
 /** Pede para a Aurora chamar no WhatsApp, agora, um lead que acabou de ser cadastrado na Central. */

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!AURA_MODO_TESTE) {
     if (!auraConfigured()) return json({ ok: false, erro: "Central não configurada" }, 503);
     try {
-      await setAuraNivel(n.numero, n.nivel);
+      await setAuraNivel(n.numero, n.categoria);
     } catch (e) {
       console.error("Central Aura: falha ao salvar nível:", e);
       return json({ ok: false, erro: e instanceof Error ? e.message : "o n8n não confirmou" }, 502);

@@ -16,13 +16,17 @@ export const ETAPAS_LEAD = [
 export const NIVEIS = ["eja", "tecnico", "graduacao", "pos", "mestrado"] as const;
 export type Nivel = (typeof NIVEIS)[number];
 
-export function parseNivel(b: unknown): { numero: string; nivel: Nivel } | null {
+export const CATEGORIAS = [...NIVEIS, "aluno"] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+
+/** Categoria do lead. Aceita "categoria" (novo) ou "nivel" (antigo, mesmo valor). */
+export function parseNivel(b: unknown): { numero: string; categoria: Categoria } | null {
   if (!b || typeof b !== "object") return null;
   const o = b as Record<string, unknown>;
   const numero = String(o.numero ?? "").replace(/\D/g, "").slice(0, 20);
-  const nivel = String(o.nivel ?? "") as Nivel;
-  if (!numero || !NIVEIS.includes(nivel)) return null;
-  return { numero, nivel };
+  const categoria = String(o.categoria ?? o.nivel ?? "") as Categoria;
+  if (!numero || !(CATEGORIAS as readonly string[]).includes(categoria)) return null;
+  return { numero, categoria };
 }
 
 export type Instrucao =

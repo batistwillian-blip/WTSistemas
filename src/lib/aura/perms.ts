@@ -29,3 +29,8 @@ export function parseAuraPerms(values: readonly unknown[]): AuraPerm[] {
   if (set.size) set.add("ver");
   return AURA_PERMS.filter((p) => set.has(p));
 }
+
+/** Só a Thalia (e o administrador) marca matrícula: matriculado = pagou a 1ª parcela, e quem confere é ela. */
+export function podeMarcarMatricula(user: { isAdmin: boolean; name: string }) {
+  return user.isAdmin || /^thalia\b/i.test(String(user.name || "").trim());
+}
