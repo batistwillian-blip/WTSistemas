@@ -1,14 +1,20 @@
-// Ligação do portal com o Direct do Instagram pela API oficial da Meta ("Instagram API com login do Instagram").
-// O token fica só no servidor: começa pelo INSTAGRAM_TOKEN do ambiente e é renovado sozinho (vale 60 dias),
-// guardando o novo no banco. O navegador conversa com o portal, nunca direto com a Meta.
+// Ligação do portal com o Direct do Instagram pela API oficial da Meta. Aceita dois tipos de chave (INSTAGRAM_TOKEN):
+// - "IG..." (login do Instagram): vale 60 dias e é renovada sozinha, guardando a nova no banco;
+// - "EAA..." (usuário do sistema do Gerenciador de Negócios, login unificado): não vence; o portal acha a página
+//   do Facebook ligada ao Instagram e fala por ela.
+// A chave fica só no servidor. O navegador conversa com o portal, nunca direto com a Meta.
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { instagramConfig, instagramVinculos } from "@/db/schema";
 import type { Mensagem } from "@/lib/whatsapp/parse";
 import { parseConversasIg, parseMensagensIg, type ConversaIg, type Eu } from "./parse";
 
-const API = "https://graph.instagram.com/v21.0";
-const TOKEN_AMBIENTE = process.env.INSTAGRAM_TOKEN || "";
+const TOKEN_AMBIENTE = (process.env.INSTAGRAM_TOKEN || "").trim();
+/** Chave do login do Instagram (graph.instagram.com); senão, do usuário do sistema (graph.facebook.com). */
+const MODO_IG = /^IG/.test(TOKEN_AMBIENTE);
+const API = MODO_IG ? "https://graph.instagram.com/v21.0" : "https://graph.facebook.com/v21.0";
+/** Opcional: id da página do Facebook, se houver mais de uma com Instagram. */
+const PAGINA_ENV = (process.env.INSTAGRAM_PAGINA || "").trim();
 const RENOVA_DIAS = 20;
 
 export function instagramConfigurado() {
@@ -19,6 +25,7 @@ let tokenMem: { valor: string; em: number } | null = null;
 
 /** Token atual: o renovado guardado no banco (se houver) ou o do ambiente; renova quando passa de 20 dias. */
 async function token(): Promise<string> {
+  if (!MODO_IG) return TOKEN_AMBIENTE;
   if (!tokenMem) {
     const [row] = await db.select().from(instagramConfig).where(eq(instagramConfig.chave, "token")).catch(() => []);
     tokenMem = row ? { valor: row.valor, em: row.atualizadoEm.getTime() } : { valor: TOKEN_AMBIENTE, em: Date.now() };
@@ -44,8 +51,8 @@ async function guardaToken(valor: string) {
     .onConflictDoUpdate({ target: instagramConfig.chave, set: { valor, atualizadoEm: sql`now()` } });
 }
 
-async function ig<T = unknown>(caminho: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const t = await token();
+async function ig<T = unknown>(caminho: string, init: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+  const t = init.token || (await token());
   const r = await fetch(API + caminho, {
     method: init.method || "GET",
     headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
@@ -62,12 +69,31 @@ async function ig<T = unknown>(caminho: string, init: { method?: string; body?: 
   return j as T;
 }
 
-let euCache: Eu | null = null;
-async function eu(): Promise<Eu> {
+type Pagina = { id: string; token: string };
+let euCache: (Eu & { pagina?: Pagina }) | null = null;
+
+/** A conta do Instagram da empresa (e, no login unificado, a página do Facebook ligada a ela). */
+async function eu(): Promise<Eu & { pagina?: Pagina }> {
   if (euCache) return euCache;
-  const j = await ig<{ user_id?: string | number; id?: string; username?: string }>("/me?fields=user_id,username");
-  euCache = { id: String(j.user_id ?? j.id ?? ""), usuario: String(j.username ?? "") };
+  if (MODO_IG) {
+    const j = await ig<{ user_id?: string | number; id?: string; username?: string }>("/me?fields=user_id,username");
+    euCache = { id: String(j.user_id ?? j.id ?? ""), usuario: String(j.username ?? "") };
+    return euCache;
+  }
+  type Conta = { id: string; access_token?: string; instagram_business_account?: { id: string; username?: string } };
+  const j = await ig<{ data?: Conta[] }>("/me/accounts?limit=100&fields=id,access_token,instagram_business_account{id,username}");
+  const contas = (j.data ?? []).filter((c) => c.instagram_business_account && c.access_token);
+  const c = contas.find((x) => x.id === PAGINA_ENV) ?? contas[0];
+  if (!c) throw new Error("A chave não dá acesso a nenhuma página do Facebook ligada a um Instagram.");
+  const conta = c.instagram_business_account!;
+  euCache = { id: String(conta.id), usuario: String(conta.username ?? ""), pagina: { id: c.id, token: String(c.access_token) } };
   return euCache;
+}
+
+/** Caminho base das conversas/mensagens e a chave a usar: "/me" no login do Instagram, a página no unificado. */
+async function base(): Promise<{ raiz: string; token?: string; e: Eu }> {
+  const e = await eu();
+  return e.pagina ? { raiz: "/" + e.pagina.id, token: e.pagina.token, e } : { raiz: "/me", e };
 }
 
 export async function estadoInstagram(): Promise<{ ligado: boolean; usuario: string; erro: string }> {
@@ -88,9 +114,10 @@ let listaCache: { em: number; dados: ConversaIg[] } | null = null;
 export async function conversasInstagram(): Promise<ConversaIg[]> {
   if (!instagramConfigurado()) return [];
   if (listaCache && Date.now() - listaCache.em < 15_000) return listaCache.dados;
-  const [e, j, vinc] = await Promise.all([
-    eu(),
-    ig(`/me/conversations?platform=instagram&limit=50&fields=participants,updated_time,messages.limit(1){${CAMPOS_MSG}}`),
+  const b = await base();
+  const e = b.e;
+  const [j, vinc] = await Promise.all([
+    ig(`${b.raiz}/conversations?platform=instagram&limit=50&fields=participants,updated_time,messages.limit(1){${CAMPOS_MSG}}`, { token: b.token }),
     db.select().from(instagramVinculos).catch(() => []),
   ]);
   const ligados = new Map(vinc.map((v) => [v.igsid, v.numero]));
@@ -100,13 +127,15 @@ export async function conversasInstagram(): Promise<ConversaIg[]> {
 }
 
 export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
-  const [e, j] = await Promise.all([eu(), ig(`/me/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(50){${CAMPOS_MSG}}`)]);
-  return parseMensagensIg(j, e);
+  const b = await base();
+  const j = await ig(`${b.raiz}/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(50){${CAMPOS_MSG}}`, { token: b.token });
+  return parseMensagensIg(j, b.e);
 }
 
 /** Responde no Direct. A Meta só deixa responder dentro de 24 h da última mensagem da pessoa. */
 export async function enviarInstagram(igsid: string, texto: string) {
-  await ig("/me/messages", { method: "POST", body: { recipient: { id: igsid }, message: { text: texto } } });
+  const b = await base();
+  await ig(`${b.raiz}/messages`, { method: "POST", token: b.token, body: { recipient: { id: igsid }, message: { text: texto }, ...(b.token ? { messaging_type: "RESPONSE" } : {}) } });
   listaCache = null;
 }
 
