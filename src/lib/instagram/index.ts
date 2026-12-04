@@ -124,6 +124,19 @@ async function buscaLista(): Promise<ConversaIg[]> {
     console.error("Instagram: lista completa falhou, tentando a simples:", e.message);
     return pede(20, "participants,updated_time");
   });
+  // Última mensagem sem texto: pede o conteúdo dela (fica guardado, então só custa na primeira vez).
+  const ultimas = ((j as { data?: { messages?: { data?: Record<string, unknown>[] } }[] }).data ?? [])
+    .map((c) => c.messages?.data?.[0])
+    .filter((m): m is Record<string, unknown> => !!m && !m.message && !m.attachments && typeof m.id === "string");
+  await Promise.all(
+    ultimas.map(async (m) => {
+      const d = msgCache.get(String(m.id)) ?? (await ig<Record<string, unknown>>(`/${encodeURIComponent(String(m.id))}?fields=${CAMPOS_MSG}`, { token: b.token }).catch(() => null));
+      if (d) {
+        msgCache.set(String(m.id), d);
+        Object.assign(m, d);
+      }
+    }),
+  );
   const vinc = await db.select().from(instagramVinculos).catch(() => []);
   const ligados = new Map(vinc.map((v) => [v.igsid, v.numero]));
   return parseConversasIg(j, b.e).map((c) => (ligados.has(c.igsid) ? { ...c, leadNumero: ligados.get(c.igsid) } : c));
@@ -160,9 +173,29 @@ export async function conversasInstagram(): Promise<ConversaIg[]> {
 
 export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
   const b = await base();
-  const j = await ig(`${b.raiz}/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(30){${CAMPOS_MSG}}`, { token: b.token });
+  const j = await ig<{ data?: { messages?: { data?: Record<string, unknown>[] } }[] }>(
+    `${b.raiz}/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(30){${CAMPOS_MSG}}`,
+    { token: b.token },
+  );
+  // A lista da conversa pode vir sem o conteúdo: a Meta só entrega o texto pedindo cada mensagem (as 20 mais novas).
+  const lista = j.data?.[0]?.messages?.data ?? [];
+  const faltam = lista.filter((m) => !m.message && !m.attachments && typeof m.id === "string").slice(0, 20);
+  await Promise.all(
+    faltam.map(async (m) => {
+      const cacheado = msgCache.get(String(m.id));
+      if (cacheado) return Object.assign(m, cacheado);
+      const d = await ig<Record<string, unknown>>(`/${encodeURIComponent(String(m.id))}?fields=${CAMPOS_MSG}`, { token: b.token }).catch(() => null);
+      if (d) {
+        msgCache.set(String(m.id), d);
+        Object.assign(m, d);
+      }
+    }),
+  );
+  if (msgCache.size > 3000) msgCache.clear();
   return parseMensagensIg(j, b.e);
 }
+// Mensagem já lida não muda: guarda para não pedir de novo a cada 5 s.
+const msgCache = new Map<string, Record<string, unknown>>();
 
 /** Responde no Direct. A Meta só deixa responder dentro de 24 h da última mensagem da pessoa. */
 export async function enviarInstagram(igsid: string, texto: string) {
