@@ -91,7 +91,7 @@ async function eu(): Promise<Eu & { pagina?: Pagina }> {
 }
 
 /** Caminho base das conversas/mensagens e a chave a usar: "/me" no login do Instagram, a página no unificado. */
-async function base(): Promise<{ raiz: string; token?: string; e: Eu }> {
+async function base(): Promise<{ raiz: string; token?: string; e: Eu & { pagina?: Pagina } }> {
   const e = await eu();
   return e.pagina ? { raiz: "/" + e.pagina.id, token: e.pagina.token, e } : { raiz: "/me", e };
 }
