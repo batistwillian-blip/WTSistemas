@@ -179,3 +179,32 @@ export async function vincularInstagram(igsid: string, numero: string, por: stri
     .onConflictDoUpdate({ target: instagramVinculos.igsid, set: { numero, por, em: sql`now()` } });
   listaCache = listaCache && { ...listaCache, em: 0 };
 }
+
+/** Só para o administrador: testa jeitos de pedir a lista à Meta e mostra quantas conversas cada um traz (sem textos). */
+export async function diagnosticoInstagram() {
+  const b = await base();
+  const tenta = async (nome: string, q: string) => {
+    const t0 = Date.now();
+    try {
+      const j = await ig<{ data?: { updated_time?: string; participants?: { data?: unknown[] } }[]; paging?: { next?: string } }>(`${b.raiz}/conversations?platform=instagram&${q}`, { token: b.token, tempo: 45_000 });
+      const d = j.data ?? [];
+      return { nome, ok: true, ms: Date.now() - t0, qtd: d.length, temMais: !!j.paging?.next, datas: d.slice(0, 8).map((c) => c.updated_time ?? ""), semParticipantes: d.filter((c) => !c.participants?.data?.length).length };
+    } catch (e) {
+      return { nome, ok: false, ms: Date.now() - t0, erro: e instanceof Error ? e.message : "erro" };
+    }
+  };
+  return {
+    modo: MODO_IG ? "instagram" : "facebook",
+    pagina: b.e.pagina?.id ?? "",
+    conta: b.e.id,
+    usuario: b.e.usuario,
+    testes: [
+      await tenta("só id", "limit=25&fields=id,updated_time"),
+      await tenta("com participantes", "limit=25&fields=participants,updated_time"),
+      await tenta("pasta inbox", "folder=inbox&limit=25&fields=id,updated_time"),
+      await tenta("pasta other", "folder=other&limit=25&fields=id,updated_time"),
+      await tenta("pasta pending", "folder=pending&limit=25&fields=id,updated_time"),
+      await tenta("completa", `limit=20&fields=participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`),
+    ],
+  };
+}
