@@ -107,6 +107,7 @@ export async function estadoInstagram(): Promise<{ ligado: boolean; usuario: str
 }
 
 const CAMPOS_MSG = "id,message,from,created_time,attachments{image_data,video_data,file_url}";
+const CAMPOS_LISTA = "id,message,from,created_time";
 
 // A lista muda pouco e a Central pergunta a cada 5 s: guarda por 15 s para respeitar os limites da Meta.
 let listaCache: { em: number; dados: ConversaIg[] } | null = null;
@@ -116,8 +117,11 @@ export async function conversasInstagram(): Promise<ConversaIg[]> {
   if (listaCache && Date.now() - listaCache.em < 15_000) return listaCache.dados;
   const b = await base();
   const e = b.e;
+  // A lista pede só o básico da última mensagem (sem anexos): a Meta recusa consultas pesadas.
+  // Se mesmo assim reclamar do tamanho, tenta de novo com menos conversas.
+  const lista = (n: number) => ig(`${b.raiz}/conversations?platform=instagram&limit=${n}&fields=participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`, { token: b.token });
   const [j, vinc] = await Promise.all([
-    ig(`${b.raiz}/conversations?platform=instagram&limit=50&fields=participants,updated_time,messages.limit(1){${CAMPOS_MSG}}`, { token: b.token }),
+    lista(25).catch((e: Error) => (/reduce the amount/i.test(e.message) ? lista(10) : Promise.reject(e))),
     db.select().from(instagramVinculos).catch(() => []),
   ]);
   const ligados = new Map(vinc.map((v) => [v.igsid, v.numero]));
@@ -128,7 +132,7 @@ export async function conversasInstagram(): Promise<ConversaIg[]> {
 
 export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
   const b = await base();
-  const j = await ig(`${b.raiz}/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(50){${CAMPOS_MSG}}`, { token: b.token });
+  const j = await ig(`${b.raiz}/conversations?platform=instagram&user_id=${encodeURIComponent(igsid)}&fields=messages.limit(30){${CAMPOS_MSG}}`, { token: b.token });
   return parseMensagensIg(j, b.e);
 }
 
