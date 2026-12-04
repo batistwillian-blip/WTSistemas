@@ -26,7 +26,10 @@ header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:14px;ali
 .seg button{border:0;background:transparent;color:#C9BFEA;padding:8px 14px;border-radius:10px;cursor:pointer;font:500 13px "Plus Jakarta Sans",sans-serif}
 .seg button.on{background:var(--v);color:#fff;font-weight:700}
 .relogio{font:600 13px "JetBrains Mono",monospace;color:#C9BFEA;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#1A1238;white-space:nowrap}
-.perw{position:relative}.per-pop{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#1A1238;border:1px solid var(--line);border-radius:14px;padding:12px;gap:10px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 14px 40px rgba(0,0,0,.55);width:max-content;max-width:calc(100vw - 24px)}.per-pop.on{display:flex}.per-pop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.per-pop input{background:#0D0820;color:#F3EEFF;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:500 13px "Plus Jakarta Sans",sans-serif;color-scheme:dark}.per-pop button{border:0;background:var(--v);color:#fff;border-radius:10px;padding:9px 16px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}.per-pop p{flex-basis:100%;margin:0;color:#FFB3C2;font-size:12px}.per-pop p:empty{display:none}
+.perw{position:relative}.per-pop{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#1A1238;border:1px solid var(--line);border-radius:14px;padding:12px;gap:10px;flex-wrap:wrap;align-items:flex-end;box-shadow:0 14px 40px rgba(0,0,0,.55);width:max-content;max-width:calc(100vw - 24px)}.per-pop.on{display:flex}.per-pop{flex-direction:column;align-items:stretch}
+.per-pop .seg button{background:transparent;color:#C9BFEA;padding:8px 12px;font-weight:500}.per-pop .seg button.on{background:var(--v);color:#fff;font-weight:700}
+.per-datas{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.per-bt{border:1px solid var(--line);background:#1A1238;color:#C9BFEA;border-radius:12px;padding:9px 14px;font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}.per-bt:hover{color:var(--ink)}.per-pop label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.per-pop input{background:#0D0820;color:#F3EEFF;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font:500 13px "Plus Jakarta Sans",sans-serif;color-scheme:dark}.per-pop button{border:0;background:var(--v);color:#fff;border-radius:10px;padding:9px 16px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}.per-pop p{flex-basis:100%;margin:0;color:#FFB3C2;font-size:12px}.per-pop p:empty{display:none}
 @media(max-width:700px){.per-pop{right:auto;left:0}}
 .wtby{font-size:11px;color:var(--muted2)}.wtby b{color:var(--wt)}
 main{max-width:1440px;margin:0 auto;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;position:relative}
@@ -85,7 +88,7 @@ th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;le
 tr.r{cursor:pointer}tr.r:hover td{background:rgba(163,123,255,.07)}
 .tbl{overflow-x:auto}.muted{color:var(--muted)}.empty{color:var(--muted);padding:12px 2px}
 a{color:#C4A8FF}
-.kb{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.kb{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;align-items:stretch;height:var(--kbH,70vh);min-height:260px}
 .kb,.kb-top{scrollbar-width:auto;scrollbar-color:#A37BFF rgba(255,255,255,.08)}
 .kb::-webkit-scrollbar,.kb-top::-webkit-scrollbar{height:12px}
 .kb::-webkit-scrollbar-track,.kb-top::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:999px}
@@ -95,7 +98,8 @@ a{color:#C4A8FF}
 .kb-nav button:hover{border-color:var(--v2);color:var(--v2)}
 .kb-top{flex:1;overflow-x:auto;overflow-y:hidden;height:16px}
 .kb-top div{height:1px}
-.col{min-width:250px;width:250px;flex-shrink:0;border-radius:16px;padding:12px;background:var(--bg2);border:1px solid rgba(163,123,255,.12)}
+.col{min-width:250px;width:250px;flex-shrink:0;border-radius:16px;padding:0 12px 12px;background:var(--bg2);border:1px solid rgba(163,123,255,.12);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.col h3{position:sticky;top:0;z-index:2;background:var(--bg2);margin:0 -12px 10px!important;padding:12px 16px 10px;border-bottom:1px solid rgba(163,123,255,.1)}
 .col.over{border-color:var(--v2);box-shadow:0 0 0 2px rgba(163,123,255,.35) inset}
 .col h3{font-size:13px;margin:2px 4px 12px;display:flex;justify-content:space-between;align-items:center}
 .col h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--cc,var(--v))}
@@ -128,7 +132,8 @@ td .nv{margin-bottom:6px}
 .msg.l{background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
-body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{display:none!important}
+body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{display:none!important}body[data-vis="k"] #alunosBox{display:none!important}
+@media(min-width:701px){body[data-vis="k"] header{padding-top:8px;padding-bottom:8px;row-gap:8px}body[data-vis="k"] header .brand small,body[data-vis="k"] header .live{display:none}body[data-vis="k"] main{padding-top:10px;gap:10px}body[data-vis="k"] .kb-nav{margin-bottom:8px;padding:5px 10px}body[data-vis="k"] .kb-fil{margin-bottom:8px}}
 /* Aba Conversas no computador: como o WhatsApp Web, a tela não rola; só a lista e a conversa rolam,
    e a caixa de escrever fica sempre embaixo, em qualquer altura de tela (notebook de 14" incluso). */
 @media(min-width:701px){
@@ -236,7 +241,7 @@ $('#app').innerHTML=`
   <span class="live"><span class="dot"></span>Aurora atendendo 24h</span>
   <span class="relogio" id="relogio" title="Data e hora de Brasília"></span>
   <div class="seg" id="vis"><button data-v="g" class="on">Painel</button><button data-v="k">Kanban</button><button data-v="c">Conversas</button></div>
-  <div class="perw"><div class="seg" id="per"><button data-d="1">Hoje</button><button data-d="-1">Ontem</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button><button data-d="0">Tudo</button><button data-d="c" id="perC" title="Escolher de tal data até tal data">📅 Datas</button></div><div class="per-pop" id="perPop"><label>De<input type="date" id="perDe"></label><label>Até<input type="date" id="perAte"></label><button type="button" id="perOk">Aplicar</button><p id="perErr"></p></div></div>
+  <div class="perw"><button type="button" class="per-bt" id="perBt" aria-haspopup="true" aria-expanded="false" title="Período dos números do painel">📅 <span id="perRot">Todo o período</span> ▾</button><div class="per-pop" id="perPop"><div class="seg" id="per"><button data-d="0" class="on">Tudo</button><button data-d="1">Hoje</button><button data-d="-1">Ontem</button><button data-d="7">7 dias</button><button data-d="30">30 dias</button></div><div class="per-datas"><label>De<input type="date" id="perDe"></label><label>Até<input type="date" id="perAte"></label><button type="button" id="perOk">Aplicar datas</button></div><p id="perErr"></p></div></div>
   <div class="seg wt"><a href="/inicio">← Início</a><span>${esc(D.usuario)}</span><form method="post" action="/sair"><button>Sair</button></form><span class="wtby">por <b>WT</b> Sistemas</span></div>
 </header>
 <main>
@@ -295,7 +300,7 @@ $('#app').innerHTML=`
 </main>
 <div class="drawer" id="dw"><div class="panel" id="dp"></div></div>`;
 // Período: dias=1 hoje, -1 ontem, 7/30 últimos dias, 0 tudo, -2 datas escolhidas. perDe/perAte limitam início e fim (fim exclusivo).
-let dias=7,perDe=null,perAte=null;
+let dias=0,perDe=null,perAte=null; // abre sempre em "Tudo"
 const zera=d=>{const t=new Date(d).getTime();return new Date(Math.floor((t-BR_MS)/864e5)*864e5+BR_MS)}; // meia-noite de Brasília
 const ini=()=>{if(perDe)return perDe;if(!dias)return new Date(0);if(dias===1)return zera(new Date());return new Date(Date.now()-dias*864e5)};
 const noPer=s=>{const d=dt(s);return d&&d>=ini()&&(!perAte||d<perAte)};
@@ -465,8 +470,10 @@ window.exportaReativacao=function(){const ls=leads.filter(l=>etapaDe(l)==='reati
   const linhas=[['nome','numero','categoria','curso_interesse','ultima_conversa']].concat(ls.map(l=>[l.nome||'',l.numero,(CATEG[l.categoria]||NIVEL[nivelDe(l)])[0],l.curso_interesse||'',ult(l)]));
   const csv='\ufeff'+linhas.map(x=>x.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download='reativacao-'+ymd(new Date())+(catKb?'-'+catKb:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function kbAltura(){const kb=$('#kb');if(!kb||$('#kanban').style.display==='none')return;const top=kb.getBoundingClientRect().top+scrollY;kb.style.setProperty('--kbH',Math.max(260,Math.round(innerHeight-top-12-(document.querySelector('.cx-fab')?Math.round(document.querySelector('.cx-fab').getBoundingClientRect().height)+10:0)))+'px')}
+addEventListener('resize',kbAltura);if(window.ResizeObserver)new ResizeObserver(()=>kbAltura()).observe(document.documentElement);addEventListener('load',()=>setTimeout(kbAltura,60));document.querySelectorAll('#vis button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(kbAltura)));
 function kanban(){
-  filtroCat();
+  filtroCat();requestAnimationFrame(kbAltura);
   const lista=leads.filter(l=>{if(!daCat(l))return false;const e=etapaDe(l);return (e==='matriculado'||e==='perdido')?(!dias||noPer(l.resultado_em||l.atualizado_em)):true});
   $('#kb').innerHTML=ETAPAS.map(e=>{const cs=lista.filter(l=>etapaDe(l)===e).sort((a,b)=>minDesde(b)-minDesde(a));
     const trava=e==='matriculado'&&!D.podeMatricular;
@@ -474,7 +481,7 @@ function kanban(){
       return `<div class="kc ${cor}" draggable="${D.podeMover}" data-n="${esc(l.numero)}" style="--ic:${INST[instDe(l)][1]}" title="${esc(INST[instDe(l)][0])}">${tag(l)}<b>${esc(l.nome||l.numero)}</b><div class="muted">${esc(l.curso_interesse||'-')} · ${esc(l.cidade||'-')}</div><div class="muted by">${e==='aguardando_thalia'?`<span class="espera ${cor}">⏱ esperando há ${espT<60?espT+' min':Math.floor(espT/60)+'h'+String(espT%60).padStart(2,'0')}</span>`:tempo(m)+' na etapa'}${l.movido_por?' · '+esc(l.movido_por):''}${temp(l)==='quente'?' · <span class="pill p-quente">quente</span>':''}</div></div>`}).join('')}</div>`}).join('');
   document.querySelectorAll('.kc').forEach(c=>{c.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',c.dataset.n);arrasto={v:0};requestAnimationFrame(rolaArrasto)};c.ondragend=()=>{arrasto=null};c.onclick=()=>abrir(c.dataset.n)});
   barraKb();
-  document.querySelectorAll('.col').forEach(col=>{col.ondragover=ev=>{ev.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');col.ondrop=ev=>{ev.preventDefault();col.classList.remove('over');if(col.dataset.e==='matriculado'&&!D.podeMatricular){alert('Só a Thalia marca matrícula.');return}mover(ev.dataTransfer.getData('text/plain'),col.dataset.e)}});
+  document.querySelectorAll('.col').forEach(col=>{col.ondragover=ev=>{ev.preventDefault();col.classList.add('over')};col.ondragleave=ev=>{if(!col.contains(ev.relatedTarget))col.classList.remove('over')};col.ondrop=ev=>{ev.preventDefault();col.classList.remove('over');if(col.dataset.e==='matriculado'&&!D.podeMatricular){alert('Só a Thalia marca matrícula.');return}mover(ev.dataTransfer.getData('text/plain'),col.dataset.e)}});
 }
 function abrir(n){
   const l=porNum[n]||{};
@@ -516,19 +523,22 @@ $('#fe').innerHTML+=ETAPAS.map(e=>`<option value="${e}">${NOMES[e]}</option>`).j
 const perBtns=[...document.querySelectorAll('#per button')],perPop=$('#perPop');
 const marcaPer=b=>{perBtns.forEach(x=>x.classList.toggle('on',x===b))};
 const ymd=d=>new Date(d.getTime()-BR_MS).toISOString().slice(0,10);
+const ROT_PER={'0':'Todo o período','1':'Hoje','-1':'Ontem','7':'Últimos 7 dias','30':'Últimos 30 dias'};
+function abrePer(abrir){perPop.classList.toggle('on',abrir);$('#perBt').setAttribute('aria-expanded',String(abrir));
+  if(abrir){const h=new Date();$('#perAte').value=$('#perAte').value||ymd(h);$('#perDe').value=$('#perDe').value||ymd(new Date(h.getTime()-6*864e5));$('#perErr').textContent=''}}
+$('#perBt').onclick=()=>abrePer(!perPop.classList.contains('on'));
 perBtns.forEach(b=>b.onclick=()=>{
-  if(b.dataset.d==='c'){const abrir=!perPop.classList.contains('on');perPop.classList.toggle('on',abrir);if(abrir){const h=new Date();$('#perAte').value=$('#perAte').value||ymd(h);$('#perDe').value=$('#perDe').value||ymd(new Date(h.getTime()-6*864e5));$('#perErr').textContent=''}return}
-  perPop.classList.remove('on');marcaPer(b);$('#perC').textContent='📅 Datas';dias=+b.dataset.d;perDe=perAte=null;
+  abrePer(false);marcaPer(b);dias=+b.dataset.d;perDe=perAte=null;$('#perRot').textContent=ROT_PER[b.dataset.d];
   if(dias===-1){perAte=zera(new Date());perDe=new Date(perAte.getTime()-864e5)}
   render()});
 $('#perOk').onclick=()=>{const de=$('#perDe').value,ate=$('#perAte').value;
   if(!de||!ate){$('#perErr').textContent='Escolha as duas datas.';return}
   if(de>ate){$('#perErr').textContent='A data inicial precisa ser antes da final.';return}
   perDe=new Date(de+'T00:00:00-03:00');perAte=new Date(new Date(ate+'T00:00:00-03:00').getTime()+864e5);dias=-2;
-  const br=v=>v.slice(8,10)+'/'+v.slice(5,7);$('#perC').textContent='📅 '+(de===ate?br(de):br(de)+' a '+br(ate));
-  marcaPer($('#perC'));perPop.classList.remove('on');render()};
-addEventListener('click',e=>{if(perPop.classList.contains('on')&&!e.target.closest('.perw'))perPop.classList.remove('on')});
-document.querySelectorAll('#vis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vis button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.v==='k';try{localStorage.setItem('aura-vis',b.dataset.v)}catch(e){}const c=b.dataset.v==='c';document.body.dataset.vis=b.dataset.v;$('#kanban').style.display=k?'block':'none';$('#geral').style.display=k||c?'none':'grid';$('#kpis').style.display=k||c?'none':'grid';$('#meta').style.display=c?'none':'';$('#conversas').style.display=c?'block':'none';if(c)cvEstado()});
+  const br=v=>v.slice(8,10)+'/'+v.slice(5,7);$('#perRot').textContent=de===ate?br(de):br(de)+' a '+br(ate);
+  marcaPer(null);abrePer(false);render()};
+addEventListener('click',e=>{if(perPop.classList.contains('on')&&!e.target.closest('.perw'))abrePer(false)});
+document.querySelectorAll('#vis button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vis button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.v==='k';try{localStorage.setItem('aura-vis',b.dataset.v)}catch(e){}const c=b.dataset.v==='c';document.body.dataset.vis=b.dataset.v;$('#kanban').style.display=k?'block':'none';$('#geral').style.display=k||c?'none':'grid';$('#kpis').style.display=k||c?'none':'grid';$('#meta').style.display=c||k?'none':'';$('#conversas').style.display=c?'block':'none';if(c)cvEstado()});
 ['#q','#fs','#fe'].forEach(s=>$(s).oninput=tabela);
 // Relógio do topo, sempre na hora de Brasília. Ex.: "dom, 29/11 14:32 (Brasília)".
 const relFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
