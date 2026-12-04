@@ -153,6 +153,7 @@ body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{displ
 .cv-trava{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--v) 14%,transparent);font-size:13px}.cv-trava[hidden]{display:none}.cv-trava span{flex:1;min-width:200px}
 .cv-aisug{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cv-sug-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cv-sug-h .btn{padding:6px 10px;font-size:12px}
 .cv-sug-dica{margin:0;font-size:12.5px;color:var(--warn)}.cv-sug-it{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--glass2);display:flex;flex-direction:column;gap:6px}.cv-sug-it b{font-size:11.5px;color:var(--v2);text-transform:uppercase;letter-spacing:.05em}.cv-sug-it p{margin:0;font-size:13px;white-space:pre-wrap}.cv-sug-it .btn{align-self:flex-start;padding:6px 10px;font-size:12px}.cv-ensina{font-size:12px;padding:7px 10px}
+.cv-ig{display:inline-block;font-family:"Plus Jakarta Sans",sans-serif;font-size:10.5px;font-weight:700;color:#ff7ab8;border:1px solid rgba(255,122,184,.5);border-radius:999px;padding:0 6px}.cv-vin{width:100%;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
 .cv-abas{display:grid;grid-template-columns:1fr 1fr;margin:0 12px 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.cv-abas button{border:0;background:none;color:var(--muted);padding:9px 6px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;border-bottom:2px solid transparent}.cv-abas button.on{color:var(--ink);background:var(--glass2);border-bottom-color:var(--v2)}.cv-abas b{font-weight:600;opacity:.7}
 .cv-aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--glass2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}.cv-aviso[hidden]{display:none}
 .cv-fil{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}.cv-fil button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font:600 11.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cv-fil button.on{background:var(--v);border-color:var(--v);color:#fff}.cv-fil b{opacity:.75;font-weight:700}
@@ -670,7 +671,8 @@ if(D.podeEnsinar||D.podeLead){
 const CV={lista:[],jid:'',msgs:[],est:null,tique:0};
 const chaveTel=n=>{const d=String(n||'').replace(/\D/g,'');return d.startsWith('55')&&d.length>=12?d.slice(0,4)+d.slice(-8):d};
 let porTel={};const idxTel=()=>{porTel={};todos.forEach(l=>{if(l.numero)porTel[chaveTel(l.numero)]=l})};
-const leadDe=c=>c&&c.numero?porTel[chaveTel(c.numero)]:null;
+const ehIg=c=>!!c&&c.canal==='instagram';
+const leadDe=c=>{const n=c&&(c.numero||c.leadNumero);return n?porTel[chaveTel(n)]:null};
 // Formatação do WhatsApp: *negrito*, _itálico_, ~riscado~, ```monoespaçado```, `código`, > citação e links.
 // O texto é escapado antes; os links viram marcadores para os _ e * de dentro deles não virarem formatação.
 const waMarca=(c)=>new RegExp('(^|[\\s(>"\'])\\'+c+'(?=\\S)([^'+c+'\\n]*?\\S)\\'+c+'(?=$|[\\s.,!?;:)<"\'])','gm');
@@ -752,7 +754,7 @@ const selo=(t,c)=>`<span class="cv-who" style="--w:${c}">${esc(t)}</span>`;
 const seloEspera=m=>m===null||m<2?'':`<span class="cv-who" style="--w:${m>=30?'#FF7A96':'#FFB547'}">⏳ ${tempo(m)}</span>`;
 // A mesma pessoa pode aparecer em 2 conversas (uma com o número e outra com o número escondido).
 // Junta numa só: fica a mais recente e a conversa mostra as mensagens das duas.
-function agrupa(lista){const m=new Map(),out=[];for(const c of lista){const k=c.numero?chaveTel(c.numero):c.jid,g=m.get(k);
+function agrupa(lista){const m=new Map(),out=[];for(const c of lista){const k=ehIg(c)?c.jid:c.numero?chaveTel(c.numero):c.jid,g=m.get(k);
   if(!g){const n={...c,jids:[c.jid]};m.set(k,n);out.push(n);continue}
   g.jids.push(c.jid);const nl=(g.naoLidas||0)+(c.naoLidas||0),nome=(g.nome&&!/^\d+$/.test(g.nome))?g.nome:c.nome;
   if(String(c.em||'')>String(g.em||''))Object.assign(g,c,{jids:g.jids});g.naoLidas=nl;g.nome=nome||g.nome}return out}
@@ -783,7 +785,7 @@ function cvDesenhaLista(){
   const it=base.filter(passa[f]||passa['']);
   $('#cvL').innerHTML=it.length?it.map(({c,l})=>{const cor=l?INST[instDe(l)][1]:'#8C82B3';const nome=(l&&l.nome)||c.nome||c.numero||'Contato';
     const au=autorDe(c.numero,{deMim:c.deMim,texto:c.ultima,nome:''}),w=comQuem(l);
-    return `<button type="button" class="cv-it ${(c.jids||[c.jid]).includes(CV.jid)?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}${c.finalizada?`<i>✓ ${c.finalizadaAuto?'parada há mais de 7 dias':'finalizada'+(c.finalizadaPor?' por '+esc(c.finalizadaPor):'')}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
+    return `<button type="button" class="cv-it ${(c.jids||[c.jid]).includes(CV.jid)?'on':''}" data-j="${esc(c.jid)}" style="--ic:${cor}"><span class="cv-av">${esc(nome.trim().replace(/^@/,"").charAt(0).toUpperCase())}</span><span class="cv-tx"><b>${esc(nome)}</b>${c.numero?(nome.replace(/\D/g,'')===c.numero?'':`<span class="cv-num mono">${esc(fmtTel(c.numero))}</span>`):ehIg(c)?'<span class="cv-num cv-ig">Instagram</span>':'<span class="cv-num">número escondido pelo WhatsApp</span>'}<small>${c.deMim?esc(au.nome)+': ':''}${esc(limpaWA(au.texto))}</small><span class="cv-sel">${selo(w.t,w.c)}${seloEspera(espera(c))}${l?`<i style="color:${CORES[etapaDe(l)]||'#aaa'}">${esc(NOMES[etapaDe(l)]||'')} · ${esc(INST[instDe(l)][0])}</i>`:''}${c.finalizada?`<i>✓ ${c.finalizadaAuto?'parada há mais de 7 dias':'finalizada'+(c.finalizadaPor?' por '+esc(c.finalizadaPor):'')}</i>`:''}</span></span><span class="cv-h">${hora(c.em)}${c.naoLidas?`<em>${c.naoLidas}</em>`:''}</span></button>`}).join('')
     :`<div class="empty">${q?'Nenhuma conversa com essa busca.':f?'Nenhuma conversa neste filtro.':inst==='todas'?'Nenhuma conversa ainda. As mensagens novas aparecem aqui.':'Nenhuma conversa de leads desta instituição.'}</div>`;
   $('#cvL').querySelectorAll('.cv-it').forEach(b=>b.onclick=()=>cvAbre(b.dataset.j));
 }
@@ -793,6 +795,7 @@ function cvFecha(){CV.jid='';cvParaGravacao(false);$('#cvW').classList.remove('a
 function midiaHtml(m){const md=m.midia;if(!md)return '';
   if(String(m.id).startsWith('local-'))return `<div class="muted" style="font-size:12px">${md.tipo==='audio'?'🎤 Áudio enviado':'📎 '+esc(md.nome||'Arquivo enviado')}</div>`;
   const u='/aura/whatsapp/midia?id='+encodeURIComponent(m.id);
+  if(md.url)return `<a class="cv-doc" href="${esc(md.url)}" target="_blank" rel="noopener noreferrer">${md.tipo==='imagem'?'📷 Ver foto':md.tipo==='video'?'🎬 Ver vídeo':'📄 Ver arquivo'} (Instagram)</a>`;
   if(md.tipo==='imagem'||md.tipo==='figurinha')return `<img loading="lazy" src="${u}" alt="Foto" data-zoom="1">`;
   if(md.tipo==='audio')return `<audio controls preload="none" src="${u}&mp4=1"></audio>`;
   if(md.tipo==='video')return `<video controls preload="none" src="${u}"></video>`;
@@ -820,12 +823,13 @@ async function cvMsgs(rolar){if(!CV.jid)return;const jid=CV.jid,c=cvAtual(),jids
     if(c&&!c.numero&&String(c.jid).endsWith('@lid')){for(let i=todas.length-1;i>=0&&!c.numero;i--){const n=numeroPeloTexto(todas[i].texto);if(n){c.numero=n;cvPost('/aura/whatsapp/aprende',{pares:(c.jids||[c.jid]).filter(x=>x.endsWith('@lid')).map(x=>({jid:x,numero:n}))}).catch(()=>{});setTimeout(()=>{cvLista()},50)}}}
     const ids=m=>m.map(x=>x.id).join(',');if(!rolar&&ids(todas)===ids(CV.msgs))return;CV.msgs=todas;cvDesenhaMsgs(rolar);cvSugereSePrecisa()}catch(e){}}
 function cvLado(){
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#cvP')&&document.activeElement.matches('input,textarea')){return}
   const c=cvAtual()||{};const l=leadDe(c);
   const w=comQuem(l);
   const podeFin=(D.podeWhats||D.podeMover)&&!!c.jid;
   const btFin=!podeFin?'':c.finalizada?'<button type="button" class="btn ghost" onclick="cvFinaliza(\'reabrir\')">↺ Reabrir</button>':'<button type="button" class="btn" onclick="cvFinaliza(\'finalizar\')" title="Tira a conversa da lista de abertas. Ela volta sozinha se o lead mandar mensagem.">✓ Finalizar</button>';
   const acoes=`<span class="cv-acoes">${btFin}${l&&D.podeMover?'<button type="button" class="btn ghost" onclick="cvTrAbre()">↪ Transferir</button>':''}<button type="button" class="btn ghost cv-info" onclick="document.getElementById(\'cvW\').classList.toggle(\'lado\')">ⓘ Lead</button></span>`;
-  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()" aria-label="Voltar para a lista">◀</button><div style="min-width:0"><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>${acoes}`;
+  $('#cvTopo').innerHTML=`<button type="button" class="btn ghost cv-volta" onclick="cvFecha()" aria-label="Voltar para a lista">◀</button><div style="min-width:0"><b>${esc((l&&l.nome)||c.nome||c.numero||'Contato')}</b><small class="mono">${ehIg(c)?'<span class="cv-ig">Instagram</span> '+esc(c.usuario?'@'+c.usuario:''):esc(c.numero||'número escondido pelo WhatsApp')}</small></div><span class="cv-sel" style="margin-left:auto">${selo(w.k==='thalia'?'👩 Com a Thalia':w.k==='aurora'?'🤖 Com a Aurora'+(l.status==='pix'?' · Pix':''):w.t,w.c)}${seloEspera(espera(c))}</span>${acoes}`;
   const fechaLado='<button type="button" class="btn ghost cv-lado-x" onclick="document.getElementById(\'cvW\').classList.remove(\'lado\')">✕ Fechar</button>';
   const ult=(CV.notas||[])[0];
   if(l){const ic=INST[instDe(l)];
@@ -836,11 +840,14 @@ function cvLado(){
       ${ult&&ult.orientacao?`<div class="cv-nota" style="margin:4px 0;max-width:none"><b>Última orientação · ${esc(ult.por)}</b>\n${esc(ult.orientacao)}<small>${fmt(ult.em)}</small></div>`:''}
       ${D.podeMover?'<button type="button" class="btn" onclick="cvTrAbre()">↪ Transferir com orientação</button>':''}<button type="button" class="btn ghost" onclick="abrir('${esc(l.numero)}')">Abrir ficha completa</button></div>`+sugHtml(l);
   }else{
-    $('#cvP').innerHTML=fechaLado+`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`;
+    $('#cvP').innerHTML=fechaLado+(ehIg(c)?`<div class="card cv-lead"><h3>Ainda não está ligada a um lead</h3><p class="muted" style="font-size:12.5px">O Instagram não informa o telefone. Procure o lead pelo nome ou número para ligar esta conversa a ele.</p>${D.podeMover?'<input id="cvVinQ" class="cv-vin" placeholder="Nome ou número do lead" autocomplete="off"><div class="cv-sug" id="cvVinS"></div>':''}</div>`:`<div class="card cv-lead"><h3>Ainda não está no funil</h3><p class="muted" style="font-size:12.5px">Não há lead cadastrado com este número.</p>${D.podeLead&&c.numero?`<button type="button" class="btn" onclick="cvNovoLead()">Adicionar como lead</button>`:''}</div>`);
+    const vq=$('#cvVinQ');if(vq)vq.oninput=()=>{const q=vq.value.toLowerCase().trim(),d=q.replace(/\D/g,'');const ls=q?todos.filter(x=>(x.nome||'').toLowerCase().includes(q)||(d.length>=4&&String(x.numero).includes(d))).slice(0,6):[];
+      $('#cvVinS').innerHTML=ls.map(x=>`<button type="button" data-n="${esc(x.numero)}"><span>${esc(x.nome||x.numero)}</span><small class="mono">${esc(fmtTel(x.numero))}</small></button>`).join('');
+      $('#cvVinS').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const j=await cvPost('/aura/instagram/vincular',{igsid:c.igsid,numero:b.dataset.n}).catch(()=>({ok:false,erro:'falha de rede'}));if(!j.ok){$('#cvErr').textContent=j.erro||'Não consegui ligar.';return}c.leadNumero=b.dataset.n;cvLado();cvDesenhaLista();cvAvisa('Conversa ligada ao lead.')})};
   }
-  const comAurora=!!l&&comQuem(l).k==='aurora';$('#cvTrava').hidden=!(D.podeWhats&&comAurora);
+  const comAurora=!!l&&comQuem(l).k==='aurora'&&!ehIg(c);$('#cvTrava').hidden=!(D.podeWhats&&comAurora);
   $('#cvPuxa').hidden=!D.podeMover;
-  const pode=D.podeWhats&&!!c.numero&&!comAurora;$('#cvF').hidden=!D.podeWhats||comAurora;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode;$('#cvMic').disabled=!pode;if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
+  const pode=D.podeWhats&&(!!c.numero||ehIg(c))&&!comAurora;$('#cvF').hidden=!D.podeWhats||comAurora;$('#cvTx').disabled=!pode;$('#cvE').disabled=!pode;$('#cvClip').disabled=!pode||ehIg(c);$('#cvMic').disabled=!pode||ehIg(c);if(CV.ladoDe!==CV.jid){CV.ladoDe=CV.jid;$('#cvErr').textContent=''}
   $('#cvTx').placeholder=pode?'Escreva a mensagem':'Este contato esconde o número; responda pelo celular.';
 }
 function cvNovoLead(){const c=cvAtual();const b=document.getElementById('cxBl');if(!c||!b)return;b.click();
@@ -858,13 +865,13 @@ async function cvEnviaArquivo(arquivo,legenda){const c=cvAtual();if(!c||!c.numer
   $('#cvErr').textContent='';const audio=/^audio\//.test(arquivo.type);
   CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'',em:new Date().toISOString(),nome:'',midia:{tipo:audio?'audio':'documento',nome:arquivo.name,legenda:audio?'':'*'+meuNome()+':*'+(legenda?'\n'+legenda:'')}});
   cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),2500);return true}
-async function cvEnvia(ev){ev.preventDefault();const c=cvAtual();const tx=$('#cvTx'),t=tx.value.trim();if(!c||!c.numero)return;
+async function cvEnvia(ev){ev.preventDefault();const c=cvAtual();const tx=$('#cvTx'),t=tx.value.trim();if(!c||(!c.numero&&!ehIg(c)))return;
   if(CV.arq){if(await cvEnviaArquivo(CV.arq,t)){tx.value='';cvLimpaArq()}return}
   if(!t)return;
   $('#cvE').disabled=true;$('#cvErr').textContent='';
-  const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
+  const j=await cvPost('/aura/whatsapp/enviar',{numero:c.numero||'',jid:c.jid,texto:t}).catch(()=>({ok:false,erro:'falha de rede'}));
   $('#cvE').disabled=false;if(!j.ok){$('#cvErr').textContent=j.erro||'Não foi possível enviar.';return}
-  cvGuardaResposta(t);tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:'*'+meuNome()+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
+  cvGuardaResposta(t);tx.value='';CV.msgs.push({id:'local-'+Date.now(),deMim:true,texto:ehIg(c)?t:'*'+meuNome()+':*\n'+t,em:new Date().toISOString(),nome:''});cvDesenhaMsgs(true);setTimeout(()=>cvMsgs(false),1500);
 }
 $('#cvClip').onclick=()=>$('#cvFile').click();
 $('#cvEmoB').onclick=()=>cvEmoTroca();

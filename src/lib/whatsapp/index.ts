@@ -184,7 +184,11 @@ export async function conversasWhats(): Promise<Conversa[]> {
     const a = agenda.get(jid);
     contatos.set(jid, { nome: a?.nome || nomeDoJid.get(jid) || "", numero: numeroDoLid.get(jid) || a?.numero || "" });
   }
-  const lista = parseConversas(chats, contatos);
+  return comSituacao(parseConversas(chats, contatos));
+}
+
+/** Marca cada conversa (WhatsApp ou Instagram) como aberta ou finalizada. */
+export async function comSituacao<T extends Conversa>(lista: T[]): Promise<T[]> {
   const regs = new Map((await db.select().from(whatsappAtendimentos).catch(() => [])).map((r) => [r.jid, r]));
   return lista.map((c) => {
     const s = situacaoAtendimento(c, regs.get(c.jid));

@@ -428,3 +428,18 @@ export const whatsappAtendimentos = pgTable("whatsapp_atendimentos", {
   finalizadoPor: text("finalizado_por"),
   reabertoEm: timestamp("reaberto_em", { withTimezone: true }),
 });
+
+/** Configuração da ligação com o Instagram (ex.: o token de acesso renovado automaticamente). */
+export const instagramConfig = pgTable("instagram_config", {
+  chave: text("chave").primaryKey(),
+  valor: text("valor").notNull(),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Conversa do Instagram ligada a um lead (o Instagram não informa o telefone da pessoa). */
+export const instagramVinculos = pgTable("instagram_vinculos", {
+  igsid: text("igsid").primaryKey(),
+  numero: text("numero").notNull(),
+  por: text("por"),
+  em: timestamp("em", { withTimezone: true }).notNull().defaultNow(),
+});

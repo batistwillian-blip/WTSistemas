@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const jid = String(b?.jid ?? "");
   const acao = b?.acao === "finalizar" || b?.acao === "reabrir" ? b.acao : null;
-  if (!/^[\w.:-]+@(s\.whatsapp\.net|lid)$/.test(jid) || !acao) return json({ ok: false, erro: "pedido inválido" }, 400);
+  if ((!/^[\w.:-]+@(s\.whatsapp\.net|lid)$/.test(jid) && !/^ig:\d{5,30}$/.test(jid)) || !acao) return json({ ok: false, erro: "pedido inválido" }, 400);
   try {
     await marcaAtendimento(jid, acao, g.user.name);
   } catch (e) {

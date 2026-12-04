@@ -134,6 +134,13 @@
       "when": 1796055433946,
       "tag": "0018_whatsapp_atendimentos",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796401763960,
+      "tag": "0019_instagram",
+      "breakpoints": true
     }
   ]
 }

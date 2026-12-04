@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { AURA_MODO_TESTE, auraConfigured, auraPermsOf, fetchAuraData, renderPanel } from "@/lib/aura";
 import { metasAtuais } from "@/lib/aura/meta";
 import { podeMarcarMatricula } from "@/lib/aura/perms";
+import { instagramConfigurado } from "@/lib/instagram";
 import { whatsConfigurado } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export async function GET() {
     podeLead: perms.includes("lead"),
     podeWhats: perms.includes("whatsapp"),
     podeMatricular: podeMarcarMatricula(user),
+    instagramLigado: instagramConfigurado(),
     ehAdmin: user.isAdmin,
     whatsLigado: whatsConfigurado(),
     modoTeste: AURA_MODO_TESTE,

@@ -42,7 +42,7 @@ export function textoDaMensagem(message: unknown, tipo?: unknown): string {
   return tipo ? `(${String(tipo)})` : "(mensagem)";
 }
 
-export type Midia = { tipo: "imagem" | "audio" | "video" | "documento" | "figurinha"; mime: string; nome: string; segundos: number; legenda: string };
+export type Midia = { tipo: "imagem" | "audio" | "video" | "documento" | "figurinha"; mime: string; nome: string; segundos: number; legenda: string; url?: string };
 export type Mensagem = { id: string; deMim: boolean; texto: string; em: string | null; nome: string; midia?: Midia };
 
 /** Foto, áudio, vídeo, documento ou figurinha da mensagem (o arquivo em si é buscado à parte). */
@@ -63,7 +63,7 @@ export function midiaDaMensagem(message: unknown): Midia | null {
   }
   return null;
 }
-export type Conversa = { jid: string; numero: string; nome: string; foto: string; ultima: string; deMim: boolean; em: string | null; naoLidas: number; finalizada?: boolean; finalizadaPor?: string; finalizadaAuto?: boolean };
+export type Conversa = { jid: string; numero: string; nome: string; foto: string; ultima: string; deMim: boolean; em: string | null; naoLidas: number; finalizada?: boolean; finalizadaPor?: string; finalizadaAuto?: boolean; canal?: "whatsapp" | "instagram"; igsid?: string; usuario?: string; leadNumero?: string };
 
 /** Horário da mensagem: o WhatsApp manda segundos desde 1970 (número ou texto). */
 export function quando(ts: unknown): string | null {
