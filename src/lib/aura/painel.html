@@ -133,7 +133,7 @@ td .nv{margin-bottom:6px}
 .msg.a{margin-left:auto;background:var(--v);border-bottom-right-radius:4px}
 .msg.a.e{background:#7A3A12;border:1px solid rgba(255,154,61,.45)}
 body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{display:none!important}body[data-vis="k"] #alunosBox{display:none!important}
-@media(min-width:701px){body[data-vis="k"] header{padding-top:8px;padding-bottom:8px;row-gap:8px}body[data-vis="k"] header .brand small,body[data-vis="k"] header .live{display:none}body[data-vis="k"] main{padding-top:10px;gap:10px}body[data-vis="k"] .kb-nav{margin-bottom:8px;padding:5px 10px}body[data-vis="k"] .kb-fil{margin-bottom:8px}}
+@media(min-width:701px){body[data-vis="k"] header{padding-top:8px;padding-bottom:8px;row-gap:8px}body[data-vis="k"] header .brand small,body[data-vis="k"] header .live{display:none}body[data-vis="k"] main{padding-top:10px;gap:10px}body[data-vis="k"] .kb-nav{margin-bottom:8px;padding:5px 10px}body[data-vis="k"] .kb-fil{margin-bottom:8px}body[data-vis="k"] #kanban{display:grid!important;grid-template-columns:auto minmax(220px,1fr);column-gap:14px;align-items:center}body[data-vis="k"] #kanban>.kb-fil,body[data-vis="k"] #kanban>.kb-nav{margin:0 0 8px}body[data-vis="k"] #kanban>.kb,body[data-vis="k"] #kanban>p{grid-column:1/-1}body[data-vis="k"] .cx-fab{flex-direction:row;align-items:center}}
 /* Aba Conversas no computador: como o WhatsApp Web, a tela não rola; só a lista e a conversa rolam,
    e a caixa de escrever fica sempre embaixo, em qualquer altura de tela (notebook de 14" incluso). */
 @media(min-width:701px){
@@ -197,7 +197,7 @@ body[data-vis="c"] .cx-fab{display:none!important}body[data-vis="c"] .perw{displ
 .cv-sug{display:flex;flex-direction:column;gap:4px}.cv-sug:empty{display:none}.cv-sug button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:600 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.cv-sug small{color:var(--muted2);font-weight:500}
 .cv-nova{flex:none;margin:0;padding:9px 12px;white-space:nowrap}
 .cv-topl{display:flex;gap:8px;padding:12px 12px 10px}.cv-topl input{flex:1;min-width:0;margin:0!important}
-.cv-fil{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.cv-fil::-webkit-scrollbar{display:none}.cv-fil button{flex:none}
+.cv-fil{flex-wrap:wrap!important;row-gap:6px}.cv-fil button{flex:none}
 /* Aba Conversas usa a largura toda e a altura que sobra na tela (calculada no script, --cvH). */
 @media(min-width:1600px){main{max-width:1640px}}
 body[data-vis="k"] main,body[data-vis="c"] main{max-width:none;padding-left:clamp(12px,2vw,28px);padding-right:clamp(12px,2vw,28px)}
