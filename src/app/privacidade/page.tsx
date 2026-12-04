@@ -1,20 +1,28 @@
-import { WtLogo } from "@/components/WtLogo";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
 // Página pública (sem login): política de privacidade da Central de vendas, exigida pela Meta para o app
-// que lê e responde o Direct do Instagram e as mensagens do WhatsApp.
-export const metadata = { title: "Política de privacidade · Central de vendas Aura", robots: { index: true, follow: false } };
+// que lê e responde o Direct do Instagram e as mensagens do WhatsApp. Visual da marca Aura (mesmas cores da Central).
+const fonte = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "600", "700", "800"], display: "swap" });
+
+export const metadata = { title: "Política de privacidade · Aura Educação", robots: { index: true, follow: false } };
 
 const ATUALIZADA = "4 de dezembro de 2026";
+const COR = { fundo: "#0D0820", cartao: "#16102E", linha: "rgba(163,123,255,.16)", texto: "#F3EEFF", suave: "#B3A9D6", violeta: "#6411E8", lilas: "#A37BFF" };
 
 export default function Privacidade() {
   return (
-    <div className="wt">
-      <div className="wt-login" style={{ maxWidth: 760, margin: "0 auto", padding: "32px 16px" }}>
-        <WtLogo />
-        <article className="wt-card" style={{ display: "grid", gap: 14, lineHeight: 1.6, fontSize: 14.5 }}>
-          <h1 style={{ margin: 0, fontSize: 22 }}>Política de privacidade</h1>
-          <p className="wt-sub" style={{ margin: 0 }}>Central de vendas da Aura · atualizada em {ATUALIZADA}</p>
-
+    <div className={fonte.className} style={{ minHeight: "100vh", background: COR.fundo, color: COR.texto, padding: "32px 16px" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", display: "grid", gap: 18 }}>
+        <header style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 13, display: "grid", placeItems: "center", background: COR.violeta, color: "#fff", fontWeight: 800, fontSize: 21 }}>a</div>
+          <div>
+            <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: "-.01em" }}>Aura Educação</div>
+            <small style={{ color: COR.suave, fontSize: 12.5 }}>Polo UNIFAEL · Balneário Camboriú/SC</small>
+          </div>
+        </header>
+        <article style={{ display: "grid", gap: 14, lineHeight: 1.6, fontSize: 14.5, background: COR.cartao, border: `1px solid ${COR.linha}`, borderRadius: 18, padding: "26px 24px" }}>
+          <h1 style={{ margin: 0, fontSize: 23 }}>Política de privacidade</h1>
+          <p style={{ margin: 0, color: COR.suave }}>Atendimento da Aura · atualizada em {ATUALIZADA}</p>
           <p>
             Esta política explica como a <b>Aura Educação e Consultoria LTDA</b> (&quot;Aura&quot;), polo de ensino em
             Balneário Camboriú/SC, trata os dados de quem conversa com a gente pelo WhatsApp comercial e pelo Direct do
@@ -77,7 +85,7 @@ export default function Privacidade() {
             @polo.unifaelbalneariocamboriu.
           </p>
         </article>
-        <p className="wt-foot">Sistema por WT Sistemas</p>
+        <p style={{ margin: 0, textAlign: "center", color: COR.suave, fontSize: 12.5 }}>© Aura Educação e Consultoria LTDA</p>
       </div>
     </div>
   );
