@@ -51,14 +51,14 @@ async function guardaToken(valor: string) {
     .onConflictDoUpdate({ target: instagramConfig.chave, set: { valor, atualizadoEm: sql`now()` } });
 }
 
-async function ig<T = unknown>(caminho: string, init: { method?: string; body?: unknown; token?: string } = {}): Promise<T> {
+async function ig<T = unknown>(caminho: string, init: { method?: string; body?: unknown; token?: string; tempo?: number } = {}): Promise<T> {
   const t = init.token || (await token());
   const r = await fetch(API + caminho, {
     method: init.method || "GET",
     headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(init.tempo ?? 30000),
   });
   const texto = await r.text();
   const j = texto ? JSON.parse(texto) : null;
@@ -109,25 +109,53 @@ export async function estadoInstagram(): Promise<{ ligado: boolean; usuario: str
 const CAMPOS_MSG = "id,message,from,created_time,attachments{image_data,video_data,file_url}";
 const CAMPOS_LISTA = "id,message,from,created_time";
 
-// A lista muda pouco e a Central pergunta a cada 5 s: guarda por 15 s para respeitar os limites da Meta.
+// A Meta pode demorar bastante para montar a lista. Por isso ela é buscada em segundo plano:
+// a Central recebe na hora a última lista guardada, e uma nova busca começa quando a guardada passa de 15 s.
 let listaCache: { em: number; dados: ConversaIg[] } | null = null;
+let buscando: Promise<void> | null = null;
+let ultimoErro = "";
 
+async function buscaLista(): Promise<ConversaIg[]> {
+  const b = await base();
+  const pede = (n: number, campos: string) =>
+    ig(`${b.raiz}/conversations?platform=instagram&limit=${n}&fields=${campos}`, { token: b.token, tempo: 45_000 });
+  // 1ª: com o texto da última mensagem; se a Meta reclamar ou demorar, só quem é a pessoa e quando falou.
+  const j = await pede(20, `participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`).catch((e: Error) => {
+    console.error("Instagram: lista completa falhou, tentando a simples:", e.message);
+    return pede(20, "participants,updated_time");
+  });
+  const vinc = await db.select().from(instagramVinculos).catch(() => []);
+  const ligados = new Map(vinc.map((v) => [v.igsid, v.numero]));
+  return parseConversasIg(j, b.e).map((c) => (ligados.has(c.igsid) ? { ...c, leadNumero: ligados.get(c.igsid) } : c));
+}
+
+function atualizaLista(): Promise<void> {
+  if (!buscando) {
+    buscando = buscaLista()
+      .then((dados) => {
+        listaCache = { em: Date.now(), dados };
+        ultimoErro = "";
+      })
+      .catch((e: Error) => {
+        ultimoErro = e.message;
+        console.error("Instagram: não consegui ler as conversas:", e.message);
+      })
+      .finally(() => {
+        buscando = null;
+      });
+  }
+  return buscando;
+}
+
+/** Conversas do Direct. Responde rápido com a última lista guardada; a primeira vez espera no máximo 8 s. */
 export async function conversasInstagram(): Promise<ConversaIg[]> {
   if (!instagramConfigurado()) return [];
-  if (listaCache && Date.now() - listaCache.em < 15_000) return listaCache.dados;
-  const b = await base();
-  const e = b.e;
-  // A lista pede só o básico da última mensagem (sem anexos): a Meta recusa consultas pesadas.
-  // Se mesmo assim reclamar do tamanho, tenta de novo com menos conversas.
-  const lista = (n: number) => ig(`${b.raiz}/conversations?platform=instagram&limit=${n}&fields=participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`, { token: b.token });
-  const [j, vinc] = await Promise.all([
-    lista(25).catch((e: Error) => (/reduce the amount/i.test(e.message) ? lista(10) : Promise.reject(e))),
-    db.select().from(instagramVinculos).catch(() => []),
-  ]);
-  const ligados = new Map(vinc.map((v) => [v.igsid, v.numero]));
-  const dados = parseConversasIg(j, e).map((c) => (ligados.has(c.igsid) ? { ...c, leadNumero: ligados.get(c.igsid) } : c));
-  listaCache = { em: Date.now(), dados };
-  return dados;
+  if (!listaCache || Date.now() - listaCache.em > 15_000) {
+    const busca = atualizaLista();
+    if (!listaCache) await Promise.race([busca, new Promise((r) => setTimeout(r, 8_000))]);
+  }
+  if (!listaCache && ultimoErro) throw new Error(ultimoErro);
+  return listaCache?.dados ?? [];
 }
 
 export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
@@ -140,7 +168,7 @@ export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
 export async function enviarInstagram(igsid: string, texto: string) {
   const b = await base();
   await ig(`${b.raiz}/messages`, { method: "POST", token: b.token, body: { recipient: { id: igsid }, message: { text: texto }, ...(b.token ? { messaging_type: "RESPONSE" } : {}) } });
-  listaCache = null;
+  listaCache = listaCache && { ...listaCache, em: 0 };
 }
 
 /** Liga a conversa do Instagram a um lead (pelo número do WhatsApp do lead). */
@@ -149,5 +177,5 @@ export async function vincularInstagram(igsid: string, numero: string, por: stri
     .insert(instagramVinculos)
     .values({ igsid, numero, por })
     .onConflictDoUpdate({ target: instagramVinculos.igsid, set: { numero, por, em: sql`now()` } });
-  listaCache = null;
+  listaCache = listaCache && { ...listaCache, em: 0 };
 }
