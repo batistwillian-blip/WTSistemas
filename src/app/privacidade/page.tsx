@@ -14,10 +14,20 @@ export default function Privacidade() {
     <div className={fonte.className} style={{ minHeight: "100vh", background: COR.fundo, color: COR.texto, padding: "32px 16px" }}>
       <div style={{ maxWidth: 760, margin: "0 auto", display: "grid", gap: 18 }}>
         <header style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 13, display: "grid", placeItems: "center", background: COR.violeta, color: "#fff", fontWeight: 800, fontSize: 21 }}>a</div>
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" style={{ flex: "none" }}>
+            <defs>
+              <linearGradient id="auraG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#8B3BFF" />
+                <stop offset="1" stopColor="#5410D8" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="19" fill="url(#auraG)" />
+            <circle cx="48.5" cy="15.5" r="7" fill="#D9C4FF" opacity=".75" />
+            <path fill="#fff" d="M29.6 47.6c-6.6 0-11.3-5.3-11.3-12.4 0-7.2 4.8-12.6 11.6-12.6 3.2 0 5.6 1.3 7.1 3.3v-2.8h6.3V47h-6.3v-2.8c-1.5 2.1-4 3.4-7.4 3.4Zm1.3-5.8c3.6 0 6.1-2.8 6.1-6.6s-2.5-6.6-6.1-6.6c-3.6 0-6.1 2.8-6.1 6.6s2.5 6.6 6.1 6.6Z" />
+          </svg>
           <div>
-            <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: "-.01em" }}>Aura Educação</div>
-            <small style={{ color: COR.suave, fontSize: 12.5 }}>Polo UNIFAEL · Balneário Camboriú/SC</small>
+            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.1 }}>aura</div>
+            <small style={{ color: COR.suave, fontSize: 12.5 }}>hub educacional · Balneário Camboriú/SC</small>
           </div>
         </header>
         <article style={{ display: "grid", gap: 14, lineHeight: 1.6, fontSize: 14.5, background: COR.cartao, border: `1px solid ${COR.linha}`, borderRadius: 18, padding: "26px 24px" }}>
