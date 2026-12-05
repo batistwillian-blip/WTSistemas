@@ -10,8 +10,40 @@ import { hashPassword, verifyPassword } from "./password";
 
 export const SESSION_COOKIE = "caixa_sessao";
 const SESSION_HOURS = 12;
-const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 15;
+/** "Lembrar neste navegador": a sessão vale 30 dias, só em computador de confiança. */
+const REMEMBER_DAYS = 30;
+export const MAX_ATTEMPTS = 3;
+export const LOCK_MINUTES = 15;
+
+// Limite por endereço (IP): quem erra muitas vezes, com e-mails diferentes, também é barrado por 15 minutos.
+const IP_MAX_FAILURES = 10;
+const ipFailures = new Map<string, { n: number; since: number }>();
+function ipEntry(ip: string | null) {
+  if (!ip) return null;
+  const e = ipFailures.get(ip);
+  if (e && Date.now() - e.since > LOCK_MINUTES * 60_000) {
+    ipFailures.delete(ip);
+    return null;
+  }
+  return e ?? null;
+}
+// Para o limite usa o último endereço da lista, que é o que o proxy da hospedagem viu (o primeiro pode ser inventado por quem acessa).
+async function limitIp() {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",").pop()?.trim() || h.get("x-real-ip") || null;
+}
+export async function ipBlocked(): Promise<boolean> {
+  const ip = await limitIp();
+  return (ipEntry(ip)?.n ?? 0) >= IP_MAX_FAILURES;
+}
+export async function registerIpFailure() {
+  const ip = await limitIp();
+  if (!ip) return;
+  if (ipFailures.size > 5000) ipFailures.clear();
+  const e = ipEntry(ip) ?? { n: 0, since: Date.now() };
+  e.n += 1;
+  ipFailures.set(ip, e);
+}
 
 function sha256(v: string) {
   return createHash("sha256").update(v).digest("hex");
@@ -51,7 +83,7 @@ export async function attemptLogin(email: string, password: string): Promise<Log
   return { ok: true, user };
 }
 
-/** Conta uma tentativa errada (login ou recuperação); na 5ª, bloqueia por 15 minutos. */
+/** Conta uma tentativa errada (login ou recuperação); na 3ª, bloqueia por 15 minutos. */
 export async function registerFailedAttempt(user: Pick<User, "id" | "failedAttempts">) {
   const attempts = user.failedAttempts + 1;
   await db
@@ -63,9 +95,9 @@ export async function registerFailedAttempt(user: Pick<User, "id" | "failedAttem
     .where(eq(users.id, user.id));
 }
 
-export async function startSession(userId: number) {
+export async function startSession(userId: number, remember = false) {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_HOURS * 3600_000);
+  const expiresAt = new Date(Date.now() + (remember ? REMEMBER_DAYS * 24 : SESSION_HOURS) * 3600_000);
   const { ip, userAgent } = await clientInfo();
   await db.insert(sessions).values({ tokenHash: sha256(token), userId, expiresAt, ip, userAgent });
   // Limpeza oportunista de sessões vencidas.
@@ -76,7 +108,8 @@ export async function startSession(userId: number) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: expiresAt,
+    // Sem "lembrar", o cookie some ao fechar o navegador (e a sessão vence em 12 h de qualquer jeito).
+    ...(remember ? { expires: expiresAt } : {}),
   });
 }
 

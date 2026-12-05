@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { recoveryCodes, users } from "@/db/schema";
-import { attemptLogin, endAllSessions, endSession, registerFailedAttempt, requireUser, startSession } from "@/lib/auth";
+import { attemptLogin, endAllSessions, endSession, ipBlocked, registerFailedAttempt, registerIpFailure, requireUser, startSession } from "@/lib/auth";
 import { logChange } from "@/lib/audit";
 import { guard, str, UserError, type ActionState } from "@/lib/form";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
@@ -14,13 +14,16 @@ export async function login(_prev: ActionState, fd: FormData): Promise<ActionSta
   const email = str(fd, "email", 200);
   const password = typeof fd.get("password") === "string" ? (fd.get("password") as string).slice(0, 200) : "";
   if (!email || !password) return { error: "Informe e-mail e senha." };
+  if (await ipBlocked()) return { error: "Muitas tentativas erradas a partir desta conexão. Espere 15 minutos e tente de novo." };
   const result = await attemptLogin(email, password);
   if (!result.ok) {
+    await registerIpFailure();
     await logChange({ user: null, action: "login_falhou", entity: "usuario", after: { email: email.toLowerCase() } });
     return { error: result.error };
   }
-  await startSession(result.user.id);
-  await logChange({ user: result.user, action: "login", entity: "usuario", entityId: result.user.id });
+  const remember = fd.get("lembrar") === "1";
+  await startSession(result.user.id, remember);
+  await logChange({ user: result.user, action: "login", entity: "usuario", entityId: result.user.id, after: { lembrar: remember } });
   redirect(result.user.mustChangePassword ? "/conta?primeiro=1" : "/inicio");
 }
 
@@ -79,8 +82,10 @@ export async function recoverPassword(_prev: ActionState, fd: FormData): Promise
     if (problem) throw new UserError(problem);
     if (next !== confirm) throw new UserError("A confirmação não confere com a nova senha.");
     const generic = "E-mail ou código de recuperação incorretos.";
+    if (await ipBlocked()) throw new UserError("Muitas tentativas erradas a partir desta conexão. Espere 15 minutos e tente de novo.");
     const [user] = await db.select().from(users).where(eq(users.email, email));
     if (!user || !user.active) {
+      await registerIpFailure();
       await logChange({ user: null, action: "recuperar_senha_falhou", entity: "usuario", after: { email } });
       throw new UserError(generic);
     }
@@ -92,8 +97,9 @@ export async function recoverPassword(_prev: ActionState, fd: FormData): Promise
       .from(recoveryCodes)
       .where(and(eq(recoveryCodes.userId, user.id), eq(recoveryCodes.codeHash, hashRecoveryCode(code)), isNull(recoveryCodes.usedAt)));
     if (!match) {
-      // Conta como tentativa errada, igual ao login: 5 erros bloqueiam por 15 minutos.
+      // Conta como tentativa errada, igual ao login: 3 erros bloqueiam por 15 minutos.
       await registerFailedAttempt(user);
+      await registerIpFailure();
       await logChange({ user: null, action: "recuperar_senha_falhou", entity: "usuario", entityId: user.id, after: { email } });
       throw new UserError(generic);
     }
