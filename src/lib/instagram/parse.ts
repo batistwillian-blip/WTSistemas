@@ -23,7 +23,8 @@ function textoIg(m: Obj): string {
   if (a.file_url) return "📄 Arquivo";
   if (m.story || obj(m.reply_to).story) return "↩ Resposta ao story";
   if (m.shares || m.share) return "🔗 Publicação compartilhada";
-  return "(mensagem)";
+  // A Meta devolve o texto vazio para curtida, figurinha, áudio e reações: não dá para mostrar o conteúdo aqui.
+  return "💬 Mensagem sem texto (curtida, figurinha ou áudio): veja no Instagram";
 }
 
 export function parseMensagemIg(raw: unknown, eu: Eu): Mensagem | null {
