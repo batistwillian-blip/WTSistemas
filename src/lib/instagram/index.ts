@@ -119,11 +119,26 @@ async function buscaLista(): Promise<ConversaIg[]> {
   const b = await base();
   const pede = (n: number, campos: string) =>
     ig(`${b.raiz}/conversations?platform=instagram&limit=${n}&fields=${campos}`, { token: b.token, tempo: 45_000 });
-  // 1ª: com o texto da última mensagem; se a Meta reclamar ou demorar, só quem é a pessoa e quando falou.
-  const j = await pede(20, `participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`).catch((e: Error) => {
-    console.error("Instagram: lista completa falhou, tentando a simples:", e.message);
-    return pede(20, "participants,updated_time");
-  });
+  // A Meta às vezes recusa ("reduce the amount of data"): tenta do pedido mais completo ao mais leve.
+  const tentativas: [number, string][] = [
+    [20, `participants,updated_time,messages.limit(1){${CAMPOS_LISTA}}`],
+    [20, "participants,updated_time"],
+    [10, "participants,updated_time"],
+    [5, "participants,updated_time"],
+  ];
+  let j: unknown = null;
+  let erro: Error | null = null;
+  for (const [n, campos] of tentativas) {
+    try {
+      j = await pede(n, campos);
+      erro = null;
+      break;
+    } catch (e) {
+      erro = e as Error;
+      console.error(`Instagram: lista (${n}, ${campos.slice(0, 30)}) falhou:`, erro.message);
+    }
+  }
+  if (erro) throw erro;
   // Última mensagem sem texto: pede o conteúdo dela (fica guardado, então só custa na primeira vez).
   const ultimas = ((j as { data?: { messages?: { data?: Record<string, unknown>[] } }[] }).data ?? [])
     .map((c) => c.messages?.data?.[0])
