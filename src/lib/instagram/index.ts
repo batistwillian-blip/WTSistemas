@@ -184,7 +184,11 @@ export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
     faltam.map(async (m) => {
       const cacheado = msgCache.get(String(m.id));
       if (cacheado) return Object.assign(m, cacheado);
-      const d = await ig<Record<string, unknown>>(`/${encodeURIComponent(String(m.id))}?fields=${CAMPOS_MSG}`, { token: b.token }).catch(() => null);
+      const d = await ig<Record<string, unknown>>(`/${encodeURIComponent(String(m.id))}?fields=${CAMPOS_MSG}`, { token: b.token }).catch((e: Error) => {
+        avisaTexto("erro " + e.message);
+        return null;
+      });
+      if (d && !d.message && !d.attachments) avisaTexto("veio sem texto, campos: " + Object.keys(d).join(","));
       if (d) {
         msgCache.set(String(m.id), d);
         Object.assign(m, d);
@@ -193,6 +197,13 @@ export async function mensagensInstagram(igsid: string): Promise<Mensagem[]> {
   );
   if (msgCache.size > 3000) msgCache.clear();
   return parseMensagensIg(j, b.e);
+}
+// Registra no log (no máximo 1 vez a cada 10 min) por que o texto de uma mensagem do Instagram não veio.
+let ultimoAvisoTexto = 0;
+function avisaTexto(motivo: string) {
+  if (Date.now() - ultimoAvisoTexto < 600_000) return;
+  ultimoAvisoTexto = Date.now();
+  console.warn("Instagram: texto da mensagem não veio:", motivo);
 }
 // Mensagem já lida não muda: guarda para não pedir de novo a cada 5 s.
 const msgCache = new Map<string, Record<string, unknown>>();

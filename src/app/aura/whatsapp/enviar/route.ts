@@ -24,8 +24,11 @@ export async function POST(req: Request) {
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       // A Meta só deixa responder até 24 h depois da última mensagem da pessoa.
-      if (/24|window|janela|outside/i.test(msg)) return json({ ok: false, erro: "Passou de 24 h da última mensagem dessa pessoa: o Instagram não deixa mais responder por aqui." }, 400);
-      return falha("enviar-instagram", e);
+      // A Meta responde em português ("fora do período permitido") ou inglês, com o código #10.
+      if (/24|window|janela|outside|per[ií]odo permitido|\(#10\)/i.test(msg)) return json({ ok: false, erro: "Passou de 24 h da última mensagem dessa pessoa: o Instagram só deixa responder até 24 h depois que ela escreve. Peça para ela mandar uma mensagem nova." }, 400);
+      console.error("Instagram (enviar):", e);
+      // 400 com o motivo: o proxy da hospedagem troca respostas 502 por uma página própria ("resposta inválida" na tela).
+      return json({ ok: false, erro: "O Instagram recusou o envio: " + (msg || "sem detalhe") }, 400);
     }
     await logChange({ user: g.user, action: "instagram_enviar", entity: "instagram", entityId: igsid, after: { caracteres: texto.length } });
     return json({ ok: true });
