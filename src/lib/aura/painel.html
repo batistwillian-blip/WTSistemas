@@ -227,10 +227,10 @@ footer{color:var(--muted2);text-align:center;font-size:12px;padding:6px 0 30px}
 <script>
 const D = __DATA__;
 // Chaves internas (as mesmas da API e do n8n). A "reativacao" é a geladeira: fica fora da sequência principal.
-const ETAPAS=['novo','qualificando','valor_apresentado','documentos','aguardando_thalia','pix_enviado','comprovante','matriculado','reativacao','perdido'];
-const FORA_DO_FUNIL=['reativacao','perdido'];
-const NOMES={ja_aluno:'Já é aluno',novo:'Novo',qualificando:'Em conversa',valor_apresentado:'Proposta',documentos:'Fechamento',aguardando_thalia:'Com a Thalia',pix_enviado:'Pix enviado',comprovante:'Comprovante',matriculado:'Matriculado',reativacao:'Reativação',perdido:'Perdido'};
-const CORES={novo:'#94a3b8',qualificando:'#3d8bff',valor_apresentado:'#60a5fa',documentos:'#a78bfa',aguardando_thalia:'#fbbf24',pix_enviado:'#ff7a1a',comprovante:'#2dd4bf',matriculado:'#34d399',reativacao:'#7dd3fc',perdido:'#f87171'};
+const ETAPAS=['novo','qualificando','valor_apresentado','documentos','aguardando_thalia','pix_enviado','comprovante','matriculado','reativacao','chamar_janeiro','perdido'];
+const FORA_DO_FUNIL=['reativacao','chamar_janeiro','perdido'];
+const NOMES={ja_aluno:'Já é aluno',novo:'Novo',qualificando:'Em conversa',valor_apresentado:'Proposta',documentos:'Fechamento',aguardando_thalia:'Com a Thalia',pix_enviado:'Pix enviado',comprovante:'Comprovante',matriculado:'Matriculado',reativacao:'Reativação',chamar_janeiro:'Chamar em Janeiro',perdido:'Perdido'};
+const CORES={novo:'#94a3b8',qualificando:'#3d8bff',valor_apresentado:'#60a5fa',documentos:'#a78bfa',aguardando_thalia:'#fbbf24',pix_enviado:'#ff7a1a',comprovante:'#2dd4bf',matriculado:'#34d399',reativacao:'#7dd3fc',chamar_janeiro:'#f472b6',perdido:'#f87171'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dt=s=>{if(!s)return null;const d=new Date(s);return isNaN(d)?null:d};
@@ -996,7 +996,7 @@ const TR={para:''};
 function cvTrAbre(){const c=cvAtual(),l=leadDe(c);if(!l)return;TR.para='';
   $('#cvTrSub').textContent=(l.nome||l.numero)+' · hoje: '+(NOMES[etapaDe(l)]||etapaDe(l));$('#cvTrO').value='';$('#cvTrErr').textContent='';
   const ini=etapaDe(l)==='aguardando_thalia'?'valor_apresentado':etapaDe(l);
-  $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado','reativacao'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
+  $('#cvTrE').innerHTML=ETAPAS.filter(e=>!['aguardando_thalia','perdido','matriculado','reativacao','chamar_janeiro'].includes(e)).map(e=>`<option value="${e}" ${e===ini?'selected':''}>${esc(NOMES[e])}</option>`).join('');
   document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.classList.remove('on'));$('#cvTrEw').hidden=true;$('#cvTr').classList.add('on')}
 document.querySelectorAll('#cvTr .cv-esc button').forEach(b=>b.onclick=()=>{TR.para=b.dataset.p;document.querySelectorAll('#cvTr .cv-esc button').forEach(x=>x.classList.toggle('on',x===b));$('#cvTrEw').hidden=TR.para!=='aurora';$('#cvTrO').focus()});
 $('#cvTrX').onclick=()=>$('#cvTr').classList.remove('on');

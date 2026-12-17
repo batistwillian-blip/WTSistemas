@@ -11,6 +11,8 @@ export const ETAPAS = [
   "matriculado",
   // Geladeira: lead que sumiu depois das tentativas da Aurora (lista para remarketing).
   "reativacao",
+  // Provisória: quem pediu para ser chamado em janeiro (fora do funil).
+  "chamar_janeiro",
   "perdido",
   // Quem já é aluno e chamou no comercial por engano: sai do funil e não conta como perda.
   "ja_aluno",
